@@ -159,12 +159,12 @@ export default function Vendors() {
       {/* Cities */}
       <div>
         <h4 className="font-medium mb-3">City</h4>
-        <Select value={selectedCity} onValueChange={setSelectedCity}>
+        <Select value={selectedCity || "all"} onValueChange={(val) => setSelectedCity(val === "all" ? "" : val)}>
           <SelectTrigger>
             <SelectValue placeholder="All Cities" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All Cities</SelectItem>
+            <SelectItem value="all">All Cities</SelectItem>
             {cities.map((city) => (
               <SelectItem key={city.id} value={city.id}>
                 {city.name}
