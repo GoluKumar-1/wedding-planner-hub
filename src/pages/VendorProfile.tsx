@@ -13,6 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { VendorReviews } from '@/components/reviews/VendorReviews';
 
 interface VendorDetails {
   id: string;
@@ -406,56 +407,7 @@ export default function VendorProfile() {
               </TabsContent>
 
               <TabsContent value="reviews" className="space-y-6">
-                {reviews.length === 0 ? (
-                  <Card>
-                    <CardContent className="py-8 text-center text-muted-foreground">
-                      No reviews yet. Be the first to review!
-                    </CardContent>
-                  </Card>
-                ) : (
-                  <div className="space-y-4">
-                    {reviews.map((review) => (
-                      <Card key={review.id}>
-                        <CardContent className="pt-6">
-                          <div className="flex items-start gap-4">
-                            <Avatar>
-                              <AvatarImage src={review.user?.avatar_url || undefined} />
-                              <AvatarFallback>
-                                {review.user?.full_name?.charAt(0) || 'U'}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div className="flex-1">
-                              <div className="flex items-center justify-between">
-                                <p className="font-medium">{review.user?.full_name || 'Anonymous'}</p>
-                                <div className="flex items-center gap-1">
-                                  {[...Array(5)].map((_, i) => (
-                                    <Star
-                                      key={i}
-                                      className={`h-4 w-4 ${
-                                        i < review.rating
-                                          ? 'fill-accent text-accent'
-                                          : 'text-muted'
-                                      }`}
-                                    />
-                                  ))}
-                                </div>
-                              </div>
-                              {review.title && (
-                                <p className="font-medium mt-1">{review.title}</p>
-                              )}
-                              {review.content && (
-                                <p className="text-muted-foreground mt-2">{review.content}</p>
-                              )}
-                              <p className="text-xs text-muted-foreground mt-2">
-                                {new Date(review.created_at).toLocaleDateString()}
-                              </p>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </div>
-                )}
+                <VendorReviews vendorId={vendor.id} />
               </TabsContent>
             </Tabs>
           </div>
