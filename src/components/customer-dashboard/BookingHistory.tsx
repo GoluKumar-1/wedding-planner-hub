@@ -1,0 +1,271 @@
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Calendar, MapPin, Users, Package, Clock, XCircle } from 'lucide-react';
+import { format } from 'date-fns';
+
+interface Booking {
+  id: string;
+  event_date: string;
+  event_type: string | null;
+  guest_count: number | null;
+  venue_address: string | null;
+  total_amount: number | null;
+  status: string | null;
+  payment_status: string | null;
+  special_requests: string | null;
+  created_at: string;
+  vendor: {
+    id: string;
+    business_name: string;
+    slug: string;
+  } | null;
+  package: {
+    id: string;
+    name: string;
+    price: number;
+  } | null;
+}
+
+export function BookingHistory() {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [cancelBookingId, setCancelBookingId] = useState<string | null>(null);
+
+  const { data: bookings, isLoading } = useQuery({
+    queryKey: ['customer-bookings', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('bookings')
+        .select(`
+          *,
+          vendor:vendors(id, business_name, slug),
+          package:vendor_packages(id, name, price)
+        `)
+        .eq('customer_id', user?.id)
+        .order('event_date', { ascending: false });
+
+      if (error) throw error;
+      return data as Booking[];
+    },
+    enabled: !!user?.id,
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: async (bookingId: string) => {
+      const { error } = await supabase
+        .from('bookings')
+        .update({ status: 'cancelled' })
+        .eq('id', bookingId)
+        .eq('customer_id', user?.id);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['customer-bookings'] });
+      toast({
+        title: 'Booking Cancelled',
+        description: 'Your booking has been cancelled successfully.',
+      });
+      setCancelBookingId(null);
+    },
+    onError: () => {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to cancel booking. Please try again.',
+      });
+    },
+  });
+
+  const getStatusBadge = (status: string | null) => {
+    const statusConfig: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; label: string }> = {
+      pending: { variant: 'secondary', label: 'Pending' },
+      confirmed: { variant: 'default', label: 'Confirmed' },
+      completed: { variant: 'outline', label: 'Completed' },
+      cancelled: { variant: 'destructive', label: 'Cancelled' },
+    };
+    const config = statusConfig[status || 'pending'] || statusConfig.pending;
+    return <Badge variant={config.variant}>{config.label}</Badge>;
+  };
+
+  const getPaymentBadge = (status: string | null) => {
+    const statusConfig: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; label: string }> = {
+      unpaid: { variant: 'secondary', label: 'Unpaid' },
+      partial: { variant: 'outline', label: 'Partial' },
+      paid: { variant: 'default', label: 'Paid' },
+    };
+    const config = statusConfig[status || 'unpaid'] || statusConfig.unpaid;
+    return <Badge variant={config.variant}>{config.label}</Badge>;
+  };
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        {[1, 2, 3].map((i) => (
+          <Card key={i}>
+            <CardHeader>
+              <Skeleton className="h-6 w-48" />
+              <Skeleton className="h-4 w-32" />
+            </CardHeader>
+            <CardContent>
+              <Skeleton className="h-20 w-full" />
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    );
+  }
+
+  if (!bookings || bookings.length === 0) {
+    return (
+      <Card>
+        <CardContent className="flex flex-col items-center justify-center py-12">
+          <Calendar className="h-12 w-12 text-muted-foreground mb-4" />
+          <h3 className="text-lg font-semibold mb-2">No Bookings Yet</h3>
+          <p className="text-muted-foreground text-center max-w-md">
+            You haven't made any bookings yet. Browse our vendors to find the perfect service for your event.
+          </p>
+          <Button className="mt-4" asChild>
+            <a href="/vendors">Browse Vendors</a>
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>Booking History</CardTitle>
+          <CardDescription>
+            View and manage all your bookings
+          </CardDescription>
+        </CardHeader>
+      </Card>
+
+      {bookings.map((booking) => (
+        <Card key={booking.id} className="overflow-hidden">
+          <CardHeader className="pb-3">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <CardTitle className="text-lg">
+                  {booking.vendor?.business_name || 'Unknown Vendor'}
+                </CardTitle>
+                <CardDescription>
+                  Booked on {format(new Date(booking.created_at), 'PPP')}
+                </CardDescription>
+              </div>
+              <div className="flex items-center gap-2">
+                {getStatusBadge(booking.status)}
+                {getPaymentBadge(booking.payment_status)}
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="flex items-center gap-2 text-sm">
+                <Calendar className="h-4 w-4 text-muted-foreground" />
+                <span>{format(new Date(booking.event_date), 'PPP')}</span>
+              </div>
+              {booking.event_type && (
+                <div className="flex items-center gap-2 text-sm">
+                  <Clock className="h-4 w-4 text-muted-foreground" />
+                  <span>{booking.event_type}</span>
+                </div>
+              )}
+              {booking.guest_count && (
+                <div className="flex items-center gap-2 text-sm">
+                  <Users className="h-4 w-4 text-muted-foreground" />
+                  <span>{booking.guest_count} guests</span>
+                </div>
+              )}
+              {booking.package && (
+                <div className="flex items-center gap-2 text-sm">
+                  <Package className="h-4 w-4 text-muted-foreground" />
+                  <span>{booking.package.name}</span>
+                </div>
+              )}
+            </div>
+
+            {booking.venue_address && (
+              <div className="flex items-start gap-2 text-sm">
+                <MapPin className="h-4 w-4 text-muted-foreground mt-0.5" />
+                <span>{booking.venue_address}</span>
+              </div>
+            )}
+
+            {booking.special_requests && (
+              <div className="p-3 bg-muted rounded-md">
+                <p className="text-sm text-muted-foreground">
+                  <strong>Special Requests:</strong> {booking.special_requests}
+                </p>
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2 border-t">
+              <div className="text-lg font-semibold">
+                ₹{booking.total_amount?.toLocaleString() || booking.package?.price?.toLocaleString() || '0'}
+              </div>
+              <div className="flex gap-2">
+                {booking.vendor?.slug && (
+                  <Button variant="outline" size="sm" asChild>
+                    <a href={`/vendor/${booking.vendor.slug}`}>View Vendor</a>
+                  </Button>
+                )}
+                {booking.status === 'pending' && (
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => setCancelBookingId(booking.id)}
+                  >
+                    <XCircle className="h-4 w-4 mr-1" />
+                    Cancel
+                  </Button>
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+
+      <AlertDialog open={!!cancelBookingId} onOpenChange={() => setCancelBookingId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cancel Booking?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to cancel this booking? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep Booking</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => cancelBookingId && cancelMutation.mutate(cancelBookingId)}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Cancel Booking
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
