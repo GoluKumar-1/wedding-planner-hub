@@ -17,8 +17,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Calendar, MapPin, Users, Package, Clock, XCircle } from 'lucide-react';
+import { Calendar, MapPin, Users, Package, Clock, XCircle, Star } from 'lucide-react';
 import { format } from 'date-fns';
+import { ReviewForm } from '@/components/reviews/ReviewForm';
 
 interface Booking {
   id: string;
@@ -41,6 +42,13 @@ interface Booking {
     name: string;
     price: number;
   } | null;
+  has_review?: boolean;
+}
+
+interface ReviewTarget {
+  bookingId: string;
+  vendorId: string;
+  vendorName: string;
 }
 
 export function BookingHistory() {
@@ -48,11 +56,13 @@ export function BookingHistory() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [cancelBookingId, setCancelBookingId] = useState<string | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<ReviewTarget | null>(null);
 
   const { data: bookings, isLoading } = useQuery({
     queryKey: ['customer-bookings', user?.id],
     queryFn: async () => {
-      const { data, error } = await supabase
+      // Fetch bookings
+      const { data: bookingsData, error } = await supabase
         .from('bookings')
         .select(`
           *,
@@ -63,7 +73,20 @@ export function BookingHistory() {
         .order('event_date', { ascending: false });
 
       if (error) throw error;
-      return data as Booking[];
+
+      // Fetch existing reviews for these bookings
+      const bookingIds = bookingsData.map((b) => b.id);
+      const { data: reviewsData } = await supabase
+        .from('reviews')
+        .select('booking_id')
+        .in('booking_id', bookingIds);
+
+      const reviewedBookingIds = new Set(reviewsData?.map((r) => r.booking_id) || []);
+
+      return bookingsData.map((booking) => ({
+        ...booking,
+        has_review: reviewedBookingIds.has(booking.id),
+      })) as Booking[];
     },
     enabled: !!user?.id,
   });
@@ -225,11 +248,31 @@ export function BookingHistory() {
               <div className="text-lg font-semibold">
                 ₹{booking.total_amount?.toLocaleString() || booking.package?.price?.toLocaleString() || '0'}
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 {booking.vendor?.slug && (
                   <Button variant="outline" size="sm" asChild>
                     <a href={`/vendor/${booking.vendor.slug}`}>View Vendor</a>
                   </Button>
+                )}
+                {booking.status === 'completed' && booking.vendor && !booking.has_review && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setReviewTarget({
+                      bookingId: booking.id,
+                      vendorId: booking.vendor!.id,
+                      vendorName: booking.vendor!.business_name,
+                    })}
+                  >
+                    <Star className="h-4 w-4 mr-1" />
+                    Leave Review
+                  </Button>
+                )}
+                {booking.status === 'completed' && booking.has_review && (
+                  <Badge variant="outline" className="text-green-600">
+                    <Star className="h-3 w-3 mr-1 fill-current" />
+                    Reviewed
+                  </Badge>
                 )}
                 {booking.status === 'pending' && (
                   <Button
@@ -266,6 +309,16 @@ export function BookingHistory() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {reviewTarget && (
+        <ReviewForm
+          isOpen={!!reviewTarget}
+          onClose={() => setReviewTarget(null)}
+          vendorId={reviewTarget.vendorId}
+          vendorName={reviewTarget.vendorName}
+          bookingId={reviewTarget.bookingId}
+        />
+      )}
     </div>
   );
 }
