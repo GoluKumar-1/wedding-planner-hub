@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Menu, X, Heart, User, LogOut, LayoutDashboard } from 'lucide-react';
+import { Menu, X, Heart, User, LogOut, LayoutDashboard, Shield, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -55,12 +55,23 @@ export function Header() {
           <Link to="/contact" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
             Contact
           </Link>
+          {userRole === 'admin' && (
+            <Link to="/admin" className="text-sm font-medium text-primary hover:text-primary/80 transition-colors flex items-center gap-1">
+              <Shield className="h-4 w-4" />
+              Admin
+            </Link>
+          )}
         </nav>
 
         {/* Desktop Actions */}
         <div className="hidden md:flex items-center gap-4">
           {user ? (
             <>
+              <Button variant="ghost" size="icon" asChild>
+                <Link to="/messages">
+                  <MessageCircle className="h-5 w-5" />
+                </Link>
+              </Button>
               <Button variant="ghost" size="icon" asChild>
                 <Link to="/wishlist">
                   <Heart className="h-5 w-5" />
@@ -164,6 +175,23 @@ export function Header() {
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Dashboard
+                </Link>
+                {userRole === 'admin' && (
+                  <Link
+                    to="/admin"
+                    className="px-4 py-2 text-sm font-medium text-primary hover:bg-muted rounded-md flex items-center gap-2"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    <Shield className="h-4 w-4" />
+                    Admin Panel
+                  </Link>
+                )}
+                <Link
+                  to="/messages"
+                  className="px-4 py-2 text-sm font-medium hover:bg-muted rounded-md"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Messages
                 </Link>
                 <Link
                   to="/wishlist"
