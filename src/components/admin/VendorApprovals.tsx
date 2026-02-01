@@ -69,20 +69,21 @@ export function VendorApprovals() {
   });
 
   const updateVendorMutation = useMutation({
-    mutationFn: async ({ vendorId, updates }: { vendorId: string; updates: Partial<Vendor> }) => {
+    mutationFn: async ({ vendorId, updates, action }: { vendorId: string; updates: Partial<Vendor>; action: 'approve' | 'reject' }) => {
       const { error } = await supabase
         .from('vendors')
         .update(updates)
         .eq('id', vendorId);
 
       if (error) throw error;
+      return { action };
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['admin-vendors'] });
       queryClient.invalidateQueries({ queryKey: ['admin-analytics'] });
       toast({
-        title: actionType === 'approve' ? 'Vendor Approved' : 'Vendor Rejected',
-        description: actionType === 'approve' 
+        title: data.action === 'approve' ? 'Vendor Approved' : 'Vendor Rejected',
+        description: data.action === 'approve' 
           ? 'The vendor is now visible on the platform.'
           : 'The vendor has been deactivated.',
       });
@@ -115,14 +116,16 @@ export function VendorApprovals() {
       vendorId: selectedVendor.id,
       updates: actionType === 'approve' 
         ? { is_approved: true, is_active: true }
-        : { is_approved: false, is_active: false }
+        : { is_approved: false, is_active: false },
+      action: actionType
     });
   };
 
   const toggleFeatured = (vendor: Vendor) => {
     updateVendorMutation.mutate({
       vendorId: vendor.id,
-      updates: { is_featured: !vendor.is_featured }
+      updates: { is_featured: !vendor.is_featured },
+      action: vendor.is_featured ? 'reject' : 'approve'
     });
   };
 
