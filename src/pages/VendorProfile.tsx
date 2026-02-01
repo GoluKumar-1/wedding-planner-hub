@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { 
   MapPin, Star, Heart, Share2, Phone, Mail, Globe, 
   Calendar, Check, ChevronLeft, ChevronRight, MessageCircle
@@ -64,6 +64,7 @@ export default function VendorProfile() {
   const { slug } = useParams();
   const { user } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [vendor, setVendor] = useState<VendorDetails | null>(null);
   const [gallery, setGallery] = useState<GalleryImage[]>([]);
   const [packages, setPackages] = useState<Package[]>([]);
@@ -176,6 +177,37 @@ export default function VendorProfile() {
       setIsInWishlist(true);
       toast({ title: 'Added to wishlist' });
     }
+  };
+
+  const handleSendMessage = async () => {
+    if (!user) {
+      toast({ title: 'Please sign in to send messages' });
+      navigate('/auth');
+      return;
+    }
+    if (!vendor) return;
+
+    // Create a placeholder message to start the conversation
+    const { error } = await supabase
+      .from('messages')
+      .insert({
+        content: `Hi! I'm interested in your services.`,
+        sender_id: user.id,
+        receiver_id: vendor.user_id,
+        vendor_id: vendor.id,
+      });
+
+    if (error) {
+      toast({ 
+        variant: 'destructive',
+        title: 'Failed to start conversation',
+        description: error.message 
+      });
+      return;
+    }
+
+    // Navigate to messages page
+    navigate(`/messages?vendor=${vendor.id}&user=${vendor.user_id}`);
   };
 
   const allImages = vendor?.cover_image_url
@@ -427,7 +459,7 @@ export default function VendorProfile() {
                   </p>
                 </div>
 
-                <Button className="w-full gap-2" size="lg">
+                <Button className="w-full gap-2" size="lg" onClick={handleSendMessage}>
                   <MessageCircle className="h-4 w-4" />
                   Send Message
                 </Button>

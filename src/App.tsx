@@ -20,6 +20,7 @@ import Blog from "./pages/Blog";
 import BecomeVendor from "./pages/BecomeVendor";
 import VendorDashboard from "./pages/VendorDashboard";
 import CustomerDashboard from "./pages/CustomerDashboard";
+import Messages from "./pages/Messages";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -46,6 +47,7 @@ const App = () => (
               <Route path="/become-vendor" element={<BecomeVendor />} />
               <Route path="/vendor/dashboard" element={<VendorDashboard />} />
               <Route path="/dashboard" element={<CustomerDashboard />} />
+              <Route path="/messages" element={<Messages />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
