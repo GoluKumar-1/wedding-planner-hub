@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Calendar, Clock, MapPin, User, Phone, Mail, Check, X, MessageSquare } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Calendar, Clock, MapPin, User, Phone, Mail, Check, X, MessageSquare, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -15,6 +16,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/useAuth';
 
 interface BookingManagementProps {
   vendorId: string;
@@ -32,23 +34,49 @@ interface Booking {
   special_requests: string | null;
   venue_address: string | null;
   created_at: string;
+  package_id: string | null;
   customer_profile?: {
     full_name: string | null;
     phone: string | null;
+    email?: string | null;
   } | null;
+  package_name?: string | null;
 }
 
 export function BookingManagement({ vendorId }: BookingManagementProps) {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
-  const [actionType, setActionType] = useState<'confirm' | 'cancel' | null>(null);
+  const [actionType, setActionType] = useState<'confirm' | 'cancel' | 'complete' | null>(null);
   const [note, setNote] = useState('');
   const [processing, setProcessing] = useState(false);
   const { toast } = useToast();
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchBookings();
+
+    // Set up real-time subscription
+    const channel = supabase
+      .channel('vendor-bookings')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'bookings',
+          filter: `vendor_id=eq.${vendorId}`,
+        },
+        () => {
+          fetchBookings();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [vendorId]);
 
   const fetchBookings = async () => {
@@ -58,7 +86,7 @@ export function BookingManagement({ vendorId }: BookingManagementProps) {
         .from('bookings')
         .select('*')
         .eq('vendor_id', vendorId)
-        .order('event_date', { ascending: true });
+        .order('created_at', { ascending: false });
 
       if (error) throw error;
 
@@ -69,11 +97,26 @@ export function BookingManagement({ vendorId }: BookingManagementProps) {
         .select('user_id, full_name, phone')
         .in('user_id', customerIds);
 
-      // Map profiles to bookings
-      const profilesMap = new Map(profilesData?.map(p => [p.user_id, p]) || []);
-      const data = (bookingsData || []).map(booking => ({
+      // Fetch package names
+      const packageIds = [...new Set((bookingsData || []).filter(b => b.package_id).map(b => b.package_id))];
+      const { data: packagesData } = packageIds.length > 0
+        ? await supabase
+            .from('vendor_packages')
+            .select('id, name')
+            .in('id', packageIds)
+        : { data: [] };
+
+      // Map profiles and packages to bookings
+      const profilesMap = new Map<string, { user_id: string; full_name: string | null; phone: string | null }>();
+      profilesData?.forEach(p => profilesMap.set(p.user_id, p));
+      
+      const packagesMap = new Map<string, string>();
+      packagesData?.forEach(p => packagesMap.set(p.id, p.name));
+      
+      const data: Booking[] = (bookingsData || []).map(booking => ({
         ...booking,
         customer_profile: profilesMap.get(booking.customer_id) || null,
+        package_name: booking.package_id ? (packagesMap.get(booking.package_id) || null) : null,
       }));
 
       setBookings(data);
@@ -89,7 +132,20 @@ export function BookingManagement({ vendorId }: BookingManagementProps) {
 
     setProcessing(true);
     try {
-      const newStatus = actionType === 'confirm' ? 'confirmed' : 'cancelled';
+      let newStatus: string;
+      switch (actionType) {
+        case 'confirm':
+          newStatus = 'confirmed';
+          break;
+        case 'cancel':
+          newStatus = 'cancelled';
+          break;
+        case 'complete':
+          newStatus = 'completed';
+          break;
+        default:
+          return;
+      }
       
       const { error } = await supabase
         .from('bookings')
@@ -98,8 +154,14 @@ export function BookingManagement({ vendorId }: BookingManagementProps) {
 
       if (error) throw error;
 
+      const actionLabels = {
+        confirm: 'Confirmed',
+        cancel: 'Cancelled',
+        complete: 'Completed',
+      };
+
       toast({
-        title: `Booking ${actionType === 'confirm' ? 'Confirmed' : 'Cancelled'}`,
+        title: `Booking ${actionLabels[actionType]}`,
         description: `The booking has been ${newStatus}.`,
       });
 
@@ -118,18 +180,32 @@ export function BookingManagement({ vendorId }: BookingManagementProps) {
     }
   };
 
-  const getStatusColor = (status: string | null) => {
+  const handleMessageCustomer = async (booking: Booking) => {
+    if (!user) return;
+
+    // Create initial message
+    await supabase.from('messages').insert({
+      content: `Regarding your booking for ${booking.event_type || 'your event'} on ${new Date(booking.event_date).toLocaleDateString()}`,
+      sender_id: user.id,
+      receiver_id: booking.customer_id,
+      vendor_id: vendorId,
+    });
+
+    navigate(`/messages?vendor=${vendorId}&user=${booking.customer_id}`);
+  };
+
+  const getStatusVariant = (status: string | null): 'default' | 'secondary' | 'destructive' | 'outline' => {
     switch (status) {
       case 'confirmed':
-        return 'bg-green-100 text-green-800';
+        return 'default';
       case 'pending':
-        return 'bg-amber-100 text-amber-800';
+        return 'secondary';
       case 'cancelled':
-        return 'bg-red-100 text-red-800';
+        return 'destructive';
       case 'completed':
-        return 'bg-blue-100 text-blue-800';
+        return 'outline';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'secondary';
     }
   };
 
@@ -141,19 +217,22 @@ export function BookingManagement({ vendorId }: BookingManagementProps) {
   const BookingCard = ({ booking }: { booking: Booking }) => (
     <Card className="mb-4">
       <CardContent className="p-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <Badge className={getStatusColor(booking.status)}>
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+          <div className="space-y-3 flex-1">
+            <div className="flex items-center gap-3 flex-wrap">
+              <Badge variant={getStatusVariant(booking.status)}>
                 {booking.status || 'pending'}
               </Badge>
               <Badge variant="outline">
                 {booking.payment_status || 'unpaid'}
               </Badge>
+              {booking.package_name && (
+                <Badge variant="secondary">{booking.package_name}</Badge>
+              )}
             </div>
 
             <h3 className="font-semibold text-lg">
-              {booking.event_type || 'Wedding Event'}
+              {booking.event_type || 'Event'}
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-muted-foreground">
@@ -182,6 +261,12 @@ export function BookingManagement({ vendorId }: BookingManagementProps) {
                   {booking.venue_address}
                 </div>
               )}
+              {booking.customer_profile?.phone && (
+                <div className="flex items-center gap-2">
+                  <Phone className="h-4 w-4" />
+                  {booking.customer_profile.phone}
+                </div>
+              )}
             </div>
 
             {booking.special_requests && (
@@ -190,6 +275,10 @@ export function BookingManagement({ vendorId }: BookingManagementProps) {
                 <p className="text-muted-foreground">{booking.special_requests}</p>
               </div>
             )}
+
+            <p className="text-xs text-muted-foreground">
+              Booked on {new Date(booking.created_at).toLocaleDateString()}
+            </p>
           </div>
 
           <div className="flex flex-col items-end gap-3">
@@ -223,7 +312,25 @@ export function BookingManagement({ vendorId }: BookingManagementProps) {
               </div>
             )}
 
-            <Button size="sm" variant="ghost">
+            {booking.status === 'confirmed' && (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  setSelectedBooking(booking);
+                  setActionType('complete');
+                }}
+              >
+                <Check className="h-4 w-4 mr-1" />
+                Mark Complete
+              </Button>
+            )}
+
+            <Button 
+              size="sm" 
+              variant="ghost"
+              onClick={() => handleMessageCustomer(booking)}
+            >
               <MessageSquare className="h-4 w-4 mr-1" />
               Message Customer
             </Button>
@@ -336,12 +443,14 @@ export function BookingManagement({ vendorId }: BookingManagementProps) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {actionType === 'confirm' ? 'Confirm Booking' : 'Decline Booking'}
+              {actionType === 'confirm' && 'Confirm Booking'}
+              {actionType === 'cancel' && 'Decline Booking'}
+              {actionType === 'complete' && 'Complete Booking'}
             </DialogTitle>
             <DialogDescription>
-              {actionType === 'confirm'
-                ? 'Are you sure you want to confirm this booking? The customer will be notified.'
-                : 'Are you sure you want to decline this booking? This action cannot be undone.'}
+              {actionType === 'confirm' && 'Are you sure you want to confirm this booking? The customer will be notified.'}
+              {actionType === 'cancel' && 'Are you sure you want to decline this booking? This action cannot be undone.'}
+              {actionType === 'complete' && 'Mark this booking as completed? This indicates the service has been delivered.'}
             </DialogDescription>
           </DialogHeader>
 
@@ -366,7 +475,9 @@ export function BookingManagement({ vendorId }: BookingManagementProps) {
               disabled={processing}
               variant={actionType === 'cancel' ? 'destructive' : 'default'}
             >
-              {processing ? 'Processing...' : actionType === 'confirm' ? 'Confirm' : 'Decline'}
+              {processing ? 'Processing...' : 
+                actionType === 'confirm' ? 'Confirm' : 
+                actionType === 'complete' ? 'Mark Complete' : 'Decline'}
             </Button>
           </DialogFooter>
         </DialogContent>
