@@ -14,6 +14,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { VendorReviews } from '@/components/reviews/VendorReviews';
+import { BookingDialog } from '@/components/booking/BookingDialog';
 
 interface VendorDetails {
   id: string;
@@ -72,6 +73,7 @@ export default function VendorProfile() {
   const [loading, setLoading] = useState(true);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isInWishlist, setIsInWishlist] = useState(false);
+  const [bookingDialogOpen, setBookingDialogOpen] = useState(false);
 
   useEffect(() => {
     if (slug) {
@@ -464,11 +466,14 @@ export default function VendorProfile() {
                   Send Message
                 </Button>
 
-                <Button variant="outline" className="w-full gap-2" size="lg" asChild>
-                  <Link to={`/book/${vendor.slug}`}>
-                    <Calendar className="h-4 w-4" />
-                    Check Availability
-                  </Link>
+                <Button 
+                  variant="outline" 
+                  className="w-full gap-2" 
+                  size="lg"
+                  onClick={() => setBookingDialogOpen(true)}
+                >
+                  <Calendar className="h-4 w-4" />
+                  Book Now
                 </Button>
 
                 <div className="pt-4 space-y-3 border-t">
@@ -502,6 +507,16 @@ export default function VendorProfile() {
           </div>
         </div>
       </div>
+
+      {/* Booking Dialog */}
+      <BookingDialog
+        open={bookingDialogOpen}
+        onOpenChange={setBookingDialogOpen}
+        vendorId={vendor.id}
+        vendorName={vendor.business_name}
+        packages={packages}
+        minPrice={vendor.min_price}
+      />
     </Layout>
   );
 }
