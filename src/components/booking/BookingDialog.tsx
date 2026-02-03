@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { format } from 'date-fns';
-import { Calendar as CalendarIcon, Users, MapPin, FileText } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { format, isSameDay } from 'date-fns';
+import { Calendar as CalendarIcon, Users, MapPin, FileText, AlertCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -62,9 +62,33 @@ export function BookingDialog({
   const [venueAddress, setVenueAddress] = useState('');
   const [specialRequests, setSpecialRequests] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [blockedDates, setBlockedDates] = useState<Date[]>([]);
 
   const selectedPkg = packages.find(p => p.id === selectedPackage);
   const totalAmount = selectedPkg?.price || minPrice || 0;
+
+  // Fetch blocked dates when dialog opens
+  useEffect(() => {
+    if (open) {
+      fetchBlockedDates();
+    }
+  }, [open, vendorId]);
+
+  const fetchBlockedDates = async () => {
+    const { data } = await supabase
+      .from('vendor_availability')
+      .select('date')
+      .eq('vendor_id', vendorId)
+      .eq('is_available', false);
+
+    if (data) {
+      setBlockedDates(data.map(d => new Date(d.date)));
+    }
+  };
+
+  const isDateBlocked = (dateToCheck: Date) => {
+    return blockedDates.some(blocked => isSameDay(blocked, dateToCheck));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -160,10 +184,20 @@ export function BookingDialog({
                   mode="single"
                   selected={date}
                   onSelect={setDate}
-                  disabled={(d) => d < new Date()}
+                  disabled={(d) => d < new Date() || isDateBlocked(d)}
+                  modifiers={{ blocked: blockedDates }}
+                  modifiersClassNames={{ blocked: 'line-through text-muted-foreground opacity-50' }}
                   initialFocus
                   className="p-3 pointer-events-auto"
                 />
+                {blockedDates.length > 0 && (
+                  <div className="px-4 pb-3 pt-0">
+                    <p className="text-xs text-muted-foreground flex items-center gap-1">
+                      <AlertCircle className="h-3 w-3" />
+                      Crossed dates are unavailable
+                    </p>
+                  </div>
+                )}
               </PopoverContent>
             </Popover>
           </div>

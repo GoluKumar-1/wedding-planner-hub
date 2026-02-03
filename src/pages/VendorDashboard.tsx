@@ -8,7 +8,8 @@ import {
   Settings, 
   Menu,
   X,
-  ChevronRight
+  ChevronRight,
+  CalendarDays
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -18,6 +19,7 @@ import { BookingManagement } from '@/components/vendor-dashboard/BookingManageme
 import { GalleryManagement } from '@/components/vendor-dashboard/GalleryManagement';
 import { PackageManagement } from '@/components/vendor-dashboard/PackageManagement';
 import { VendorSettings } from '@/components/vendor-dashboard/VendorSettings';
+import { AvailabilityCalendar } from '@/components/vendor-dashboard/AvailabilityCalendar';
 import { cn } from '@/lib/utils';
 
 interface Vendor {
@@ -30,6 +32,7 @@ interface Vendor {
 const menuItems = [
   { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'bookings', label: 'Bookings', icon: Calendar },
+  { id: 'availability', label: 'Availability', icon: CalendarDays },
   { id: 'gallery', label: 'Gallery', icon: Images },
   { id: 'packages', label: 'Packages', icon: Package },
   { id: 'settings', label: 'Settings', icon: Settings },
@@ -106,6 +109,8 @@ export default function VendorDashboard() {
         return <DashboardOverview vendorId={vendor.id} />;
       case 'bookings':
         return <BookingManagement vendorId={vendor.id} />;
+      case 'availability':
+        return <AvailabilityCalendar vendorId={vendor.id} />;
       case 'gallery':
         return <GalleryManagement vendorId={vendor.id} />;
       case 'packages':
