@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { Eye, EyeOff, Mail, Lock, User } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, User, Phone } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useAuth } from '@/hooks/useAuth';
 import { OTPVerification } from '@/components/auth/OTPVerification';
+import { PhoneOTPVerification } from '@/components/auth/PhoneOTPVerification';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
@@ -42,7 +43,7 @@ export default function Auth() {
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') === 'signup' ? 'signup' : 'signin');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [authMethod, setAuthMethod] = useState<'password' | 'otp'>('password');
+  const [authMethod, setAuthMethod] = useState<'password' | 'email-otp' | 'phone-otp'>('password');
   const [showOTPVerification, setShowOTPVerification] = useState(false);
   const [pendingEmail, setPendingEmail] = useState('');
   const [pendingOTPType, setPendingOTPType] = useState<'signup' | 'signin'>('signin');
@@ -146,6 +147,7 @@ export default function Auth() {
   const handleBackFromOTP = () => {
     setShowOTPVerification(false);
     setPendingEmail('');
+    setAuthMethod('password');
   };
 
   if (showOTPVerification) {
@@ -279,16 +281,27 @@ export default function Auth() {
                     </Button>
                     <Button
                       type="button"
-                      variant={authMethod === 'otp' ? 'default' : 'outline'}
+                      variant={authMethod === 'email-otp' ? 'default' : 'outline'}
                       size="sm"
                       className="flex-1"
-                      onClick={() => setAuthMethod('otp')}
+                      onClick={() => setAuthMethod('email-otp')}
                     >
+                      <Mail className="mr-1 h-3 w-3" />
                       Email OTP
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={authMethod === 'phone-otp' ? 'default' : 'outline'}
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => setAuthMethod('phone-otp')}
+                    >
+                      <Phone className="mr-1 h-3 w-3" />
+                      SMS OTP
                     </Button>
                   </div>
 
-                  {authMethod === 'password' ? (
+                  {authMethod === 'password' && (
                     <Form {...signInForm}>
                       <form onSubmit={signInForm.handleSubmit(handleSignIn)} className="space-y-4">
                         <FormField
@@ -350,7 +363,9 @@ export default function Auth() {
                         </Button>
                       </form>
                     </Form>
-                  ) : (
+                  )}
+
+                  {authMethod === 'email-otp' && (
                     <Form {...otpSignInForm}>
                       <form onSubmit={otpSignInForm.handleSubmit(handleOTPSignIn)} className="space-y-4">
                         <FormField
@@ -382,6 +397,13 @@ export default function Auth() {
                         </Button>
                       </form>
                     </Form>
+                  )}
+
+                  {authMethod === 'phone-otp' && (
+                    <PhoneOTPVerification
+                      onBack={() => setAuthMethod('password')}
+                      onSuccess={() => navigate('/')}
+                    />
                   )}
                 </TabsContent>
 
