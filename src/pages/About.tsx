@@ -1,37 +1,17 @@
 import { Link } from 'react-router-dom';
-import { Heart, Users, Star, Award, ArrowRight } from 'lucide-react';
+ import { Heart, Users, Star, Award, ArrowRight, Loader2 } from 'lucide-react';
+ import { useQuery } from '@tanstack/react-query';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+ import { supabase } from '@/integrations/supabase/client';
 
 const stats = [
   { icon: Users, value: '10,000+', label: 'Happy Couples' },
   { icon: Star, value: '5,000+', label: 'Verified Vendors' },
   { icon: Heart, value: '50+', label: 'Cities Covered' },
   { icon: Award, value: '4.8', label: 'Average Rating' },
-];
-
-const team = [
-  {
-    name: 'Priya Sharma',
-    role: 'Founder & CEO',
-    image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300',
-  },
-  {
-    name: 'Rahul Mehta',
-    role: 'Co-Founder & CTO',
-    image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300',
-  },
-  {
-    name: 'Anjali Gupta',
-    role: 'Head of Operations',
-    image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=300',
-  },
-  {
-    name: 'Vikram Singh',
-    role: 'Head of Vendor Relations',
-    image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=300',
-  },
 ];
 
 const values = [
@@ -54,10 +34,33 @@ const values = [
 ];
 
 export default function About() {
+   const { data: teamMembers, isLoading: loadingTeam } = useQuery({
+     queryKey: ['public-team-members'],
+     queryFn: async () => {
+       const { data, error } = await supabase
+         .from('team_members')
+         .select('*')
+         .eq('is_active', true)
+         .order('display_order', { ascending: true });
+
+       if (error) throw error;
+       return data;
+     },
+   });
+
+   const getInitials = (name: string) => {
+     return name
+       .split(' ')
+       .map((n) => n.charAt(0))
+       .join('')
+       .toUpperCase()
+       .slice(0, 2);
+   };
+
   return (
     <Layout>
       {/* Hero */}
-      <section className="relative py-20 overflow-hidden">
+       <section className="relative py-20 overflow-hidden animate-fade-in">
         <div className="absolute inset-0 bg-gradient-to-r from-primary/90 to-primary/70" />
         <div
           className="absolute inset-0 bg-cover bg-center opacity-20"
@@ -84,11 +87,11 @@ export default function About() {
       </section>
 
       {/* Stats */}
-      <section className="py-16 bg-secondary/50">
+       <section className="py-16 bg-secondary/50 animate-fade-in">
         <div className="container">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {stats.map((stat) => (
-              <div key={stat.label} className="text-center">
+               <div key={stat.label} className="text-center hover-scale">
                 <div className="inline-flex p-3 rounded-full bg-primary/10 mb-4">
                   <stat.icon className="h-8 w-8 text-primary" />
                 </div>
@@ -147,7 +150,7 @@ export default function About() {
       </section>
 
       {/* Our Values */}
-      <section className="py-20 bg-secondary/30">
+       <section className="py-20 bg-secondary/30 animate-fade-in">
         <div className="container">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <p className="text-primary font-medium tracking-wider uppercase text-sm mb-2">
@@ -174,7 +177,7 @@ export default function About() {
       </section>
 
       {/* Team */}
-      <section className="py-20">
+       <section className="py-20 animate-fade-in">
         <div className="container">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <p className="text-primary font-medium tracking-wider uppercase text-sm mb-2">
@@ -188,23 +191,43 @@ export default function About() {
               as smooth and enjoyable as possible.
             </p>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {team.map((member) => (
-              <Card key={member.name} className="overflow-hidden card-hover text-center">
-                <div className="aspect-square overflow-hidden">
-                  <img
-                    src={member.image}
-                    alt={member.name}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <CardContent className="pt-4">
-                  <h3 className="font-display text-lg font-semibold">{member.name}</h3>
-                  <p className="text-sm text-muted-foreground">{member.role}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+           {loadingTeam ? (
+             <div className="flex justify-center py-12">
+               <Loader2 className="h-8 w-8 animate-spin text-primary" />
+             </div>
+           ) : teamMembers && teamMembers.length > 0 ? (
+             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+               {teamMembers.map((member) => (
+                 <Card key={member.id} className="overflow-hidden card-hover text-center group">
+                   <div className="aspect-square overflow-hidden bg-muted">
+                     {member.photo_url ? (
+                       <img
+                         src={member.photo_url}
+                         alt={member.name}
+                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                       />
+                     ) : (
+                       <div className="w-full h-full flex items-center justify-center">
+                         <Avatar className="h-32 w-32">
+                           <AvatarFallback className="text-4xl bg-primary text-primary-foreground">
+                             {getInitials(member.name)}
+                           </AvatarFallback>
+                         </Avatar>
+                       </div>
+                     )}
+                   </div>
+                   <CardContent className="pt-4">
+                     <h3 className="font-display text-lg font-semibold">{member.name}</h3>
+                     <p className="text-sm text-muted-foreground">{member.position}</p>
+                   </CardContent>
+                 </Card>
+               ))}
+             </div>
+           ) : (
+             <div className="text-center py-12">
+               <p className="text-muted-foreground">Team members coming soon!</p>
+             </div>
+           )}
         </div>
       </section>
 

@@ -142,15 +142,15 @@ export function HeroSection() {
           </div>
 
           {/* Stats */}
-          <div className="flex flex-wrap justify-center gap-8 md:gap-16 text-white pt-8">
+           <div className="flex flex-wrap justify-center gap-8 md:gap-16 text-white pt-8 animate-slide-up">
             {[
               { value: '5000+', label: 'Verified Vendors' },
               { value: '10000+', label: 'Happy Couples' },
               { value: '50+', label: 'Cities' },
               { value: '4.8★', label: 'Average Rating' },
-            ].map((stat) => (
-              <div key={stat.label} className="text-center">
-                <p className="font-display text-3xl md:text-4xl font-bold text-accent">{stat.value}</p>
+             ].map((stat, index) => (
+               <div key={stat.label} className={`text-center hover-scale stagger-${index + 1}`}>
+                 <p className="font-display text-3xl md:text-4xl font-bold text-accent animate-bounce-subtle">{stat.value}</p>
                 <p className="text-sm text-white/80">{stat.label}</p>
               </div>
             ))}

@@ -28,6 +28,8 @@ export type Database = {
           meta_title: string | null
           published_at: string | null
           slug: string
+          submission_status: string | null
+          submitted_by: string | null
           tags: string[] | null
           title: string
           updated_at: string
@@ -45,6 +47,8 @@ export type Database = {
           meta_title?: string | null
           published_at?: string | null
           slug: string
+          submission_status?: string | null
+          submitted_by?: string | null
           tags?: string[] | null
           title: string
           updated_at?: string
@@ -62,6 +66,8 @@ export type Database = {
           meta_title?: string | null
           published_at?: string | null
           slug?: string
+          submission_status?: string | null
+          submitted_by?: string | null
           tags?: string[] | null
           title?: string
           updated_at?: string
@@ -452,6 +458,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      team_members: {
+        Row: {
+          created_at: string
+          display_order: number | null
+          id: string
+          is_active: boolean | null
+          name: string
+          photo_url: string | null
+          position: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          photo_url?: string | null
+          position: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          photo_url?: string | null
+          position?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {

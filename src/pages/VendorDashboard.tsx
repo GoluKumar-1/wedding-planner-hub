@@ -9,7 +9,8 @@ import {
   Menu,
   X,
   ChevronRight,
-  CalendarDays
+   CalendarDays,
+   PenLine
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -20,6 +21,7 @@ import { GalleryManagement } from '@/components/vendor-dashboard/GalleryManageme
 import { PackageManagement } from '@/components/vendor-dashboard/PackageManagement';
 import { VendorSettings } from '@/components/vendor-dashboard/VendorSettings';
 import { AvailabilityCalendar } from '@/components/vendor-dashboard/AvailabilityCalendar';
+ import { BlogSubmitForm } from '@/components/blog/BlogSubmitForm';
 import { cn } from '@/lib/utils';
 
 interface Vendor {
@@ -35,6 +37,7 @@ const menuItems = [
   { id: 'availability', label: 'Availability', icon: CalendarDays },
   { id: 'gallery', label: 'Gallery', icon: Images },
   { id: 'packages', label: 'Packages', icon: Package },
+   { id: 'blog', label: 'Write Blog', icon: PenLine },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -117,6 +120,8 @@ export default function VendorDashboard() {
         return <PackageManagement vendorId={vendor.id} />;
       case 'settings':
         return <VendorSettings vendorId={vendor.id} />;
+       case 'blog':
+         return <BlogSubmitForm />;
       default:
         return <DashboardOverview vendorId={vendor.id} />;
     }

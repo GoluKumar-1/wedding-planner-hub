@@ -57,14 +57,14 @@ export function CategoriesSection() {
   };
 
   return (
-    <section className="py-20 bg-secondary/50">
+     <section className="py-20 bg-secondary/50 animate-fade-in">
       <div className="container">
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-12">
+         <div className="text-center max-w-2xl mx-auto mb-12 animate-slide-up">
           <p className="text-primary font-medium tracking-wider uppercase text-sm mb-2">
             Our Services
           </p>
-          <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-4">
+           <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-4 text-gradient">
             Explore Wedding Categories
           </h2>
           <p className="text-muted-foreground">
@@ -75,11 +75,11 @@ export function CategoriesSection() {
 
         {/* Categories Grid */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
-          {categories.map((category) => {
+           {categories.map((category, index) => {
             const IconComponent = iconMap[category.icon || 'Calendar'] || Calendar;
             return (
               <Link key={category.id} to={`/vendors?category=${category.slug}`}>
-                <Card className="group overflow-hidden card-hover border-0 shadow-md">
+                 <Card className={`group overflow-hidden card-hover border-0 shadow-md hover-lift animate-slide-up stagger-${(index % 5) + 1}`}>
                   <div className="relative h-32 md:h-40">
                     <img
                       src={category.image_url || getCategoryImage(category.slug)}

@@ -3,10 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
-import { BarChart3, Users, Store, Shield } from 'lucide-react';
+ import { BarChart3, Users, Store, Shield, FileText, UserCircle } from 'lucide-react';
 import { AdminAnalytics } from '@/components/admin/AdminAnalytics';
 import { VendorApprovals } from '@/components/admin/VendorApprovals';
 import { UserManagement } from '@/components/admin/UserManagement';
+ import { BlogApprovals } from '@/components/admin/BlogApprovals';
+ import { TeamManagement } from '@/components/admin/TeamManagement';
 
 export default function Admin() {
   const { user, loading, userRole } = useAuth();
@@ -51,7 +53,7 @@ export default function Admin() {
         </div>
 
         <Tabs defaultValue="analytics" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3 lg:w-[400px]">
+           <TabsList className="grid w-full grid-cols-5 lg:w-[600px]">
             <TabsTrigger value="analytics" className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4" />
               <span className="hidden sm:inline">Analytics</span>
@@ -64,6 +66,14 @@ export default function Admin() {
               <Users className="h-4 w-4" />
               <span className="hidden sm:inline">Users</span>
             </TabsTrigger>
+             <TabsTrigger value="blogs" className="flex items-center gap-2">
+               <FileText className="h-4 w-4" />
+               <span className="hidden sm:inline">Blogs</span>
+             </TabsTrigger>
+             <TabsTrigger value="team" className="flex items-center gap-2">
+               <UserCircle className="h-4 w-4" />
+               <span className="hidden sm:inline">Team</span>
+             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="analytics">
@@ -77,6 +87,14 @@ export default function Admin() {
           <TabsContent value="users">
             <UserManagement />
           </TabsContent>
+
+           <TabsContent value="blogs">
+             <BlogApprovals />
+           </TabsContent>
+
+           <TabsContent value="team">
+             <TeamManagement />
+           </TabsContent>
         </Tabs>
       </div>
     </Layout>

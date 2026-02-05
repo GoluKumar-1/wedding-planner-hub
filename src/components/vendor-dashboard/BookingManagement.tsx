@@ -154,20 +154,6 @@ export function BookingManagement({ vendorId }: BookingManagementProps) {
 
       if (error) throw error;
 
-      // Send email notification
-      try {
-        await supabase.functions.invoke('send-booking-notification', {
-          body: {
-            bookingId: selectedBooking.id,
-            action: actionType === 'cancel' ? 'cancelled' : newStatus,
-            vendorNote: note || undefined,
-          },
-        });
-      } catch (emailError) {
-        console.error('Failed to send email notification:', emailError);
-        // Don't fail the whole operation if email fails
-      }
-
       const actionLabels = {
         confirm: 'Confirmed',
         cancel: 'Cancelled',
@@ -176,7 +162,7 @@ export function BookingManagement({ vendorId }: BookingManagementProps) {
 
       toast({
         title: `Booking ${actionLabels[actionType]}`,
-        description: `The booking has been ${newStatus}. Customer has been notified via email.`,
+         description: `The booking has been ${newStatus}.`,
       });
 
       fetchBookings();
