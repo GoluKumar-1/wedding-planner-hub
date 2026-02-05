@@ -1,4 +1,1 @@
 project_id = "uoasyartojlginsjbmwm"
-
-[functions.send-booking-notification]
-verify_jwt = false

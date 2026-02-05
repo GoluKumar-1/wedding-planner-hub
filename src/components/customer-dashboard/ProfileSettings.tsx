@@ -8,8 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { User, Mail, Phone, MapPin, Save, Loader2 } from 'lucide-react';
+ import { User, Mail, Phone, MapPin, Save, Loader2, Calendar, Star, Heart, FileText } from 'lucide-react';
 
 interface Profile {
   id: string;
@@ -135,13 +136,14 @@ export function ProfileSettings() {
   }
 
   return (
-    <div className="space-y-6">
+     <div className="space-y-6 animate-fade-in">
       {/* Profile Header */}
-      <Card>
-        <CardContent className="flex flex-col sm:flex-row items-center gap-6 py-6">
-          <Avatar className="h-24 w-24">
+       <Card className="overflow-hidden">
+         <div className="h-24 bg-gradient-to-r from-primary to-primary/70" />
+         <CardContent className="flex flex-col sm:flex-row items-center gap-6 py-6 -mt-12">
+           <Avatar className="h-24 w-24 border-4 border-background shadow-xl">
             <AvatarImage src={profile?.avatar_url || undefined} />
-            <AvatarFallback className="text-2xl bg-primary text-primary-foreground">
+             <AvatarFallback className="text-2xl bg-primary text-primary-foreground animate-pulse-glow">
               {getInitials(profile?.full_name)}
             </AvatarFallback>
           </Avatar>
@@ -150,9 +152,12 @@ export function ProfileSettings() {
               {profile?.full_name || 'Welcome!'}
             </h2>
             <p className="text-muted-foreground">{user?.email}</p>
-            <p className="text-sm text-muted-foreground mt-1">
-              Member since {user?.created_at ? new Date(user.created_at).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : 'N/A'}
-            </p>
+             <div className="flex items-center gap-2 mt-2 flex-wrap justify-center sm:justify-start">
+               <Badge variant="secondary" className="flex items-center gap-1">
+                 <Calendar className="h-3 w-3" />
+                 Member since {user?.created_at ? new Date(user.created_at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : 'N/A'}
+               </Badge>
+             </div>
           </div>
         </CardContent>
       </Card>
@@ -240,9 +245,12 @@ export function ProfileSettings() {
       </Card>
 
       {/* Account Stats */}
-      <Card>
+       <Card className="hover-lift">
         <CardHeader>
-          <CardTitle>Account Activity</CardTitle>
+           <CardTitle className="flex items-center gap-2">
+             <Star className="h-5 w-5 text-primary" />
+             Account Activity
+           </CardTitle>
           <CardDescription>
             Overview of your activity on Sadi Wallah
           </CardDescription>
@@ -316,12 +324,28 @@ function AccountStatCard({
     enabled: !!userId,
   });
 
+   const getIcon = () => {
+     switch (label) {
+       case 'Total Bookings':
+         return <Calendar className="h-5 w-5 text-primary mb-1" />;
+       case 'Completed Events':
+         return <Star className="h-5 w-5 text-primary mb-1" />;
+       case 'Reviews Given':
+         return <FileText className="h-5 w-5 text-primary mb-1" />;
+       case 'Wishlist Items':
+         return <Heart className="h-5 w-5 text-primary mb-1" />;
+       default:
+         return null;
+     }
+   };
+
   return (
-    <div className="text-center p-4 bg-muted/50 rounded-lg">
+     <div className="text-center p-4 bg-muted/50 rounded-lg hover-scale cursor-default">
+       {getIcon()}
       {isLoading ? (
         <Skeleton className="h-8 w-12 mx-auto mb-1" />
       ) : (
-        <div className="text-2xl font-bold">{count}</div>
+         <div className="text-2xl font-bold text-gradient">{count}</div>
       )}
       <div className="text-sm text-muted-foreground">{label}</div>
     </div>

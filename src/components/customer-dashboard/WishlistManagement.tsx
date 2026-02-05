@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
-import { Heart, Star, MapPin, Trash2 } from 'lucide-react';
+ import { Heart, Star, MapPin, Trash2, Share2, MessageCircle, ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 interface WishlistItem {
@@ -129,10 +129,13 @@ export function WishlistManagement() {
   }
 
   return (
-    <div className="space-y-4">
+     <div className="space-y-4 animate-fade-in">
       <Card>
         <CardHeader>
-          <CardTitle>My Wishlist</CardTitle>
+           <CardTitle className="flex items-center gap-2">
+             <Heart className="h-5 w-5 text-primary" />
+             My Wishlist
+           </CardTitle>
           <CardDescription>
             {wishlistItems.length} saved vendor{wishlistItems.length !== 1 ? 's' : ''}
           </CardDescription>
@@ -141,13 +144,13 @@ export function WishlistManagement() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {wishlistItems.map((item) => (
-          <Card key={item.id} className="overflow-hidden group">
+           <Card key={item.id} className="overflow-hidden group hover-lift">
             <div className="relative h-40 bg-muted">
               {item.vendor.cover_image_url ? (
                 <img
                   src={item.vendor.cover_image_url}
                   alt={item.vendor.business_name}
-                  className="w-full h-full object-cover"
+                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
@@ -159,7 +162,7 @@ export function WishlistManagement() {
               <Button
                 variant="destructive"
                 size="icon"
-                className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                 className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-all duration-300"
                 onClick={() => removeMutation.mutate(item.id)}
               >
                 <Trash2 className="h-4 w-4" />
@@ -208,12 +211,34 @@ export function WishlistManagement() {
 
               <div className="flex gap-2 pt-2">
                 <Button variant="outline" size="sm" className="flex-1" asChild>
-                  <Link to={`/vendor/${item.vendor.slug}`}>View Profile</Link>
+                   <Link to={`/vendor/${item.vendor.slug}`}>
+                     <ExternalLink className="h-3 w-3 mr-1" />
+                     View
+                   </Link>
                 </Button>
                 <Button size="sm" className="flex-1" asChild>
-                  <Link to={`/vendor/${item.vendor.slug}#contact`}>Contact</Link>
+                   <Link to={`/vendor/${item.vendor.slug}#contact`}>
+                     <MessageCircle className="h-3 w-3 mr-1" />
+                     Contact
+                   </Link>
                 </Button>
               </div>
+               <Button
+                 variant="ghost"
+                 size="sm"
+                 className="w-full mt-2"
+                 onClick={() => {
+                   navigator.share?.({
+                     title: item.vendor.business_name,
+                     url: `${window.location.origin}/vendor/${item.vendor.slug}`,
+                   }).catch(() => {
+                     navigator.clipboard.writeText(`${window.location.origin}/vendor/${item.vendor.slug}`);
+                   });
+                 }}
+               >
+                 <Share2 className="h-3 w-3 mr-1" />
+                 Share
+               </Button>
             </CardContent>
           </Card>
         ))}

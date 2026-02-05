@@ -127,12 +127,15 @@ export function VendorReviews({ vendorId }: VendorReviewsProps) {
   }
 
   return (
-    <div className="space-y-6">
+     <div className="space-y-6 animate-fade-in">
       {/* Rating Summary */}
       {stats && stats.total > 0 && (
-        <Card>
+         <Card className="hover-lift">
           <CardHeader>
-            <CardTitle>Customer Reviews</CardTitle>
+             <CardTitle className="flex items-center gap-2">
+               <Star className="h-5 w-5 text-accent fill-accent" />
+               Customer Reviews
+             </CardTitle>
             <CardDescription>
               Based on {stats.total} review{stats.total !== 1 ? 's' : ''}
             </CardDescription>
@@ -140,8 +143,8 @@ export function VendorReviews({ vendorId }: VendorReviewsProps) {
           <CardContent>
             <div className="flex flex-col md:flex-row gap-8">
               {/* Overall Rating */}
-              <div className="flex flex-col items-center justify-center">
-                <div className="text-5xl font-bold">{stats.average.toFixed(1)}</div>
+               <div className="flex flex-col items-center justify-center p-6 bg-gradient-to-br from-accent/10 to-accent/5 rounded-xl">
+                 <div className="text-5xl font-bold text-gradient">{stats.average.toFixed(1)}</div>
                 <div className="flex gap-1 mt-2">
                   {renderStars(Math.round(stats.average))}
                 </div>
@@ -174,7 +177,7 @@ export function VendorReviews({ vendorId }: VendorReviewsProps) {
 
       {/* Reviews List */}
       {!reviews || reviews.length === 0 ? (
-        <Card>
+         <Card className="animate-slide-up">
           <CardContent className="flex flex-col items-center justify-center py-12">
             <MessageSquare className="h-12 w-12 text-muted-foreground mb-4" />
             <h3 className="text-lg font-semibold mb-2">No Reviews Yet</h3>
@@ -185,8 +188,8 @@ export function VendorReviews({ vendorId }: VendorReviewsProps) {
         </Card>
       ) : (
         <div className="space-y-4">
-          {reviews.map((review) => (
-            <Card key={review.id}>
+           {reviews.map((review, index) => (
+             <Card key={review.id} className={`hover-lift animate-slide-up stagger-${(index % 5) + 1}`}>
               <CardContent className="pt-6">
                 <div className="flex items-start gap-4">
                   <Avatar className="h-10 w-10">

@@ -121,14 +121,14 @@ export function FeaturedVendors() {
   }
 
   return (
-    <section className="py-20">
+     <section className="py-20 animate-fade-in">
       <div className="container">
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-12">
+         <div className="text-center max-w-2xl mx-auto mb-12 animate-slide-up">
           <p className="text-primary font-medium tracking-wider uppercase text-sm mb-2">
             Top Rated
           </p>
-          <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-4">
+           <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-4 text-gradient">
             Featured Vendors
           </h2>
           <p className="text-muted-foreground">
@@ -138,9 +138,9 @@ export function FeaturedVendors() {
 
         {/* Vendors Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {vendors.map((vendor) => (
+           {vendors.map((vendor, index) => (
             <Link key={vendor.id} to={`/vendor/${vendor.slug}`}>
-              <Card className="group overflow-hidden card-hover h-full">
+               <Card className={`group overflow-hidden card-hover h-full hover-lift animate-slide-up stagger-${(index % 4) + 1}`}>
                 {/* Image */}
                 <div className="relative h-48 overflow-hidden">
                   <img

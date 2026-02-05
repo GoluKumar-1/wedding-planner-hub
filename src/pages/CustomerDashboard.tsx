@@ -3,10 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
-import { Calendar, Heart, User, Loader2 } from 'lucide-react';
+ import { Calendar, Heart, User, Loader2, PenLine } from 'lucide-react';
 import { BookingHistory } from '@/components/customer-dashboard/BookingHistory';
 import { WishlistManagement } from '@/components/customer-dashboard/WishlistManagement';
 import { ProfileSettings } from '@/components/customer-dashboard/ProfileSettings';
+ import { BlogSubmitForm } from '@/components/blog/BlogSubmitForm';
 
 export default function CustomerDashboard() {
   const { user, loading, userRole } = useAuth();
@@ -30,9 +31,9 @@ export default function CustomerDashboard() {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-muted/30">
+       <div className="min-h-screen bg-muted/30 page-transition">
         {/* Header */}
-        <div className="bg-primary text-primary-foreground py-8">
+         <div className="bg-primary text-primary-foreground py-8 animate-fade-in">
           <div className="container mx-auto px-4">
             <h1 className="text-3xl font-bold">My Dashboard</h1>
             <p className="text-primary-foreground/80 mt-2">
@@ -44,7 +45,7 @@ export default function CustomerDashboard() {
         {/* Dashboard Content */}
         <div className="container mx-auto px-4 py-8">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-            <TabsList className="grid w-full grid-cols-3 lg:w-auto lg:inline-grid">
+             <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:inline-grid">
               <TabsTrigger value="bookings" className="flex items-center gap-2">
                 <Calendar className="h-4 w-4" />
                 <span className="hidden sm:inline">Bookings</span>
@@ -57,6 +58,10 @@ export default function CustomerDashboard() {
                 <User className="h-4 w-4" />
                 <span className="hidden sm:inline">Profile</span>
               </TabsTrigger>
+               <TabsTrigger value="blog" className="flex items-center gap-2">
+                 <PenLine className="h-4 w-4" />
+                 <span className="hidden sm:inline">Write Blog</span>
+               </TabsTrigger>
             </TabsList>
 
             <TabsContent value="bookings">
@@ -70,6 +75,10 @@ export default function CustomerDashboard() {
             <TabsContent value="profile">
               <ProfileSettings />
             </TabsContent>
+
+             <TabsContent value="blog">
+               <BlogSubmitForm />
+             </TabsContent>
           </Tabs>
         </div>
       </div>

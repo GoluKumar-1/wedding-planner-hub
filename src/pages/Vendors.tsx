@@ -209,9 +209,9 @@ export default function Vendors() {
 
   return (
     <Layout>
-      <div className="bg-secondary/30 py-8">
+       <div className="bg-secondary/30 py-8 animate-fade-in">
         <div className="container">
-          <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-2">
+           <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-2 text-gradient">
             Find Wedding Vendors
           </h1>
           <p className="text-muted-foreground">
@@ -223,7 +223,7 @@ export default function Vendors() {
       <div className="container py-8">
         <div className="flex gap-8">
           {/* Desktop Filters Sidebar */}
-          <aside className="hidden lg:block w-64 shrink-0">
+           <aside className="hidden lg:block w-64 shrink-0 animate-slide-in">
             <div className="sticky top-24 space-y-6">
               <div className="flex items-center justify-between">
                 <h3 className="font-semibold flex items-center gap-2">
@@ -308,7 +308,7 @@ export default function Vendors() {
             {loading ? (
               <div className={`grid gap-6 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3' : ''}`}>
                 {[...Array(6)].map((_, i) => (
-                  <Card key={i} className="animate-pulse">
+                   <Card key={i} className="animate-pulse shimmer">
                     <div className="h-48 bg-muted" />
                     <CardContent className="p-4 space-y-2">
                       <div className="h-4 bg-muted rounded w-3/4" />
@@ -333,9 +333,9 @@ export default function Vendors() {
                 ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6'
                 : 'space-y-4'
               }>
-                {filteredVendors.map((vendor) => (
+                 {filteredVendors.map((vendor, index) => (
                   <Link key={vendor.id} to={`/vendor/${vendor.slug}`}>
-                    <Card className={`group overflow-hidden card-hover ${viewMode === 'list' ? 'flex' : ''}`}>
+                     <Card className={`group overflow-hidden card-hover hover-lift animate-slide-up ${viewMode === 'list' ? 'flex' : ''} stagger-${(index % 6) + 1}`}>
                       <div className={`relative overflow-hidden ${viewMode === 'list' ? 'w-48 shrink-0' : 'h-48'}`}>
                         <img
                           src={vendor.cover_image_url || 'https://images.unsplash.com/photo-1519741497674-611481863552?w=600'}
