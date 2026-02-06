@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, MapPin, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -22,10 +22,24 @@ export function HeroSection() {
   const [cities, setCities] = useState<City[]>([]);
   const [selectedCity, setSelectedCity] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [scrollY, setScrollY] = useState(0);
+  const heroRef = useRef<HTMLElement>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
     fetchCities();
+    
+    const handleScroll = () => {
+      if (heroRef.current) {
+        const rect = heroRef.current.getBoundingClientRect();
+        if (rect.bottom > 0) {
+          setScrollY(window.scrollY);
+        }
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const fetchCities = async () => {
@@ -48,38 +62,56 @@ export function HeroSection() {
   };
 
   return (
-    <section className="relative min-h-[80vh] flex items-center justify-center overflow-hidden">
-      {/* Background */}
+    <section ref={heroRef} className="relative min-h-[80vh] flex items-center justify-center overflow-hidden">
+      {/* Parallax Background */}
       <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat will-change-transform"
         style={{
           backgroundImage: `url('https://images.unsplash.com/photo-1519741497674-611481863552?w=1920&q=80')`,
+          transform: `translateY(${scrollY * 0.5}px) scale(${1 + scrollY * 0.0005})`,
         }}
       >
         <div className="absolute inset-0 bg-gradient-to-b from-primary/60 via-primary/40 to-primary/70" />
         <div className="absolute inset-0 hero-pattern" />
       </div>
 
+      {/* Floating Decorative Elements */}
+      <div 
+        className="absolute top-20 left-10 w-20 h-20 bg-accent/20 rounded-full blur-2xl animate-float"
+        style={{ transform: `translateY(${scrollY * -0.2}px)` }}
+      />
+      <div 
+        className="absolute bottom-40 right-20 w-32 h-32 bg-primary/20 rounded-full blur-3xl animate-float-delayed"
+        style={{ transform: `translateY(${scrollY * -0.3}px)` }}
+      />
+      <div 
+        className="absolute top-1/3 right-1/4 w-16 h-16 bg-accent/30 rounded-full blur-xl animate-pulse-slow"
+        style={{ transform: `translateY(${scrollY * -0.15}px)` }}
+      />
+
       {/* Content */}
-      <div className="relative z-10 container px-4 text-center">
+      <div 
+        className="relative z-10 container px-4 text-center"
+        style={{ transform: `translateY(${scrollY * 0.2}px)` }}
+      >
         <div className="max-w-4xl mx-auto space-y-8 animate-fade-in">
           {/* Heading */}
           <div className="space-y-4">
-            <p className="text-accent font-medium tracking-wider uppercase text-sm md:text-base">
+            <p className="text-accent font-medium tracking-wider uppercase text-sm md:text-base animate-slide-down">
               India's Premier Wedding Planning Platform
             </p>
             <h1 className="font-display text-4xl md:text-6xl lg:text-7xl font-bold text-white leading-tight">
-              Plan Your Dream
-              <span className="block text-gold-gradient">Wedding</span>
+              <span className="inline-block animate-slide-up stagger-1">Plan Your Dream</span>
+              <span className="block text-gold-gradient animate-scale-in stagger-2">Wedding</span>
             </h1>
-            <p className="text-lg md:text-xl text-white/90 max-w-2xl mx-auto">
+            <p className="text-lg md:text-xl text-white/90 max-w-2xl mx-auto animate-fade-in stagger-3">
               Discover trusted vendors, create unforgettable moments, and celebrate love 
               with India's most comprehensive wedding planning platform.
             </p>
           </div>
 
           {/* Search Bar */}
-          <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-4 md:p-6 shadow-2xl max-w-3xl mx-auto">
+          <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-4 md:p-6 shadow-2xl max-w-3xl mx-auto animate-slide-up stagger-4 hover:shadow-accent/20 hover:shadow-3xl transition-shadow duration-500">
             <div className="flex flex-col md:flex-row gap-4">
               {/* City Selector */}
               <div className="flex-1">
@@ -116,24 +148,25 @@ export function HeroSection() {
               {/* Search Button */}
               <Button
                 size="lg"
-                className="h-12 px-8 gold-gradient hover:opacity-90 text-primary-foreground font-semibold"
+                className="h-12 px-8 gold-gradient hover:opacity-90 text-primary-foreground font-semibold group"
                 onClick={handleSearch}
               >
-                Search
+                <span className="group-hover:scale-110 transition-transform inline-block">Search</span>
               </Button>
             </div>
 
             {/* Popular Searches */}
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm">
               <span className="text-muted-foreground">Popular:</span>
-              {['Wedding Venues', 'Photographers', 'Caterers', 'Makeup Artists'].map((term) => (
+              {['Wedding Venues', 'Photographers', 'Caterers', 'Makeup Artists'].map((term, i) => (
                 <button
                   key={term}
                   onClick={() => {
                     setSearchQuery(term);
                     handleSearch();
                   }}
-                  className="px-3 py-1 bg-secondary rounded-full hover:bg-primary hover:text-primary-foreground transition-colors"
+                  className="px-3 py-1 bg-secondary rounded-full hover:bg-primary hover:text-primary-foreground transition-all duration-300 hover:scale-105 hover:shadow-md"
+                  style={{ animationDelay: `${i * 100}ms` }}
                 >
                   {term}
                 </button>
@@ -142,15 +175,22 @@ export function HeroSection() {
           </div>
 
           {/* Stats */}
-           <div className="flex flex-wrap justify-center gap-8 md:gap-16 text-white pt-8 animate-slide-up">
+          <div className="flex flex-wrap justify-center gap-8 md:gap-16 text-white pt-8">
             {[
               { value: '5000+', label: 'Verified Vendors' },
               { value: '10000+', label: 'Happy Couples' },
               { value: '50+', label: 'Cities' },
               { value: '4.8★', label: 'Average Rating' },
-             ].map((stat, index) => (
-               <div key={stat.label} className={`text-center hover-scale stagger-${index + 1}`}>
-                 <p className="font-display text-3xl md:text-4xl font-bold text-accent animate-bounce-subtle">{stat.value}</p>
+            ].map((stat, index) => (
+              <div 
+                key={stat.label} 
+                className="text-center hover-scale group"
+                style={{ 
+                  animation: `slideUp 0.6s ease-out ${0.5 + index * 0.1}s both`,
+                  transform: `translateY(${scrollY * (0.1 + index * 0.02)}px)` 
+                }}
+              >
+                <p className="font-display text-3xl md:text-4xl font-bold text-accent group-hover:scale-110 transition-transform">{stat.value}</p>
                 <p className="text-sm text-white/80">{stat.label}</p>
               </div>
             ))}
