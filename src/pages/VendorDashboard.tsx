@@ -9,8 +9,9 @@ import {
   Menu,
   X,
   ChevronRight,
-   CalendarDays,
-   PenLine
+  CalendarDays,
+  PenLine,
+  TrendingUp
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -21,7 +22,8 @@ import { GalleryManagement } from '@/components/vendor-dashboard/GalleryManageme
 import { PackageManagement } from '@/components/vendor-dashboard/PackageManagement';
 import { VendorSettings } from '@/components/vendor-dashboard/VendorSettings';
 import { AvailabilityCalendar } from '@/components/vendor-dashboard/AvailabilityCalendar';
- import { BlogSubmitForm } from '@/components/blog/BlogSubmitForm';
+import { BlogSubmitForm } from '@/components/blog/BlogSubmitForm';
+import { EarningsOverview } from '@/components/vendor-dashboard/EarningsOverview';
 import { cn } from '@/lib/utils';
 
 interface Vendor {
@@ -33,11 +35,12 @@ interface Vendor {
 
 const menuItems = [
   { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'earnings', label: 'Earnings', icon: TrendingUp },
   { id: 'bookings', label: 'Bookings', icon: Calendar },
   { id: 'availability', label: 'Availability', icon: CalendarDays },
   { id: 'gallery', label: 'Gallery', icon: Images },
   { id: 'packages', label: 'Packages', icon: Package },
-   { id: 'blog', label: 'Write Blog', icon: PenLine },
+  { id: 'blog', label: 'Write Blog', icon: PenLine },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -110,6 +113,8 @@ export default function VendorDashboard() {
     switch (activeTab) {
       case 'overview':
         return <DashboardOverview vendorId={vendor.id} />;
+      case 'earnings':
+        return <EarningsOverview vendorId={vendor.id} />;
       case 'bookings':
         return <BookingManagement vendorId={vendor.id} />;
       case 'availability':
@@ -120,8 +125,8 @@ export default function VendorDashboard() {
         return <PackageManagement vendorId={vendor.id} />;
       case 'settings':
         return <VendorSettings vendorId={vendor.id} />;
-       case 'blog':
-         return <BlogSubmitForm />;
+      case 'blog':
+        return <BlogSubmitForm />;
       default:
         return <DashboardOverview vendorId={vendor.id} />;
     }
