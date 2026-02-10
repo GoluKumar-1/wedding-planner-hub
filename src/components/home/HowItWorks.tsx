@@ -1,4 +1,5 @@
 import { Search, CalendarCheck, Heart, PartyPopper } from 'lucide-react';
+import { useStaggerReveal, useScrollReveal } from '@/hooks/useScrollReveal';
 
 const steps = [
   {
@@ -24,11 +25,21 @@ const steps = [
 ];
 
 export function HowItWorks() {
+  const { ref: headerRef, isVisible: headerVisible } = useScrollReveal();
+  const { ref: stepsRef, getDelay } = useStaggerReveal(steps.length);
+
   return (
-     <section className="py-20 bg-gradient-to-b from-background to-secondary/30 animate-fade-in">
+    <section className="py-20 bg-gradient-to-b from-background to-secondary/30">
       <div className="container">
-        {/* Section Header */}
-         <div className="text-center max-w-2xl mx-auto mb-16 animate-slide-up">
+        <div
+          ref={headerRef}
+          className="text-center max-w-2xl mx-auto mb-16"
+          style={{
+            opacity: headerVisible ? 1 : 0,
+            transform: headerVisible ? 'translateY(0)' : 'translateY(30px)',
+            transition: 'all 0.7s ease-out',
+          }}
+        >
           <p className="text-primary font-medium tracking-wider uppercase text-sm mb-2">
             Simple & Easy
           </p>
@@ -41,26 +52,26 @@ export function HowItWorks() {
           </p>
         </div>
 
-        {/* Steps */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div ref={stepsRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {steps.map((step, index) => (
-             <div key={step.title} className={`relative text-center group animate-slide-up stagger-${index + 1}`}>
-              {/* Connector Line */}
+            <div
+              key={step.title}
+              className="relative text-center group"
+              style={getDelay(index)}
+            >
               {index < steps.length - 1 && (
                 <div className="hidden lg:block absolute top-12 left-[60%] w-[80%] h-0.5 bg-gradient-to-r from-primary/30 to-primary/10" />
               )}
               
-              {/* Icon */}
               <div className="relative inline-flex mb-6">
-                 <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-all group-hover:scale-110">
+                <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-all group-hover:scale-110 duration-300">
                   <step.icon className="h-10 w-10 text-primary" />
                 </div>
-                 <div className="absolute -top-2 -right-2 w-8 h-8 rounded-full gold-gradient flex items-center justify-center text-sm font-bold text-primary-foreground animate-bounce-subtle">
+                <div className="absolute -top-2 -right-2 w-8 h-8 rounded-full gold-gradient flex items-center justify-center text-sm font-bold text-primary-foreground animate-bounce-subtle">
                   {index + 1}
                 </div>
               </div>
               
-              {/* Content */}
               <h3 className="font-display text-xl font-semibold text-foreground mb-2">
                 {step.title}
               </h3>

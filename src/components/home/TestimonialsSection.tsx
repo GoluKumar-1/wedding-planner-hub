@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Star, ChevronLeft, ChevronRight, Quote } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { useScrollReveal } from '@/hooks/useScrollReveal';
 
 const testimonials = [
   {
@@ -44,20 +45,23 @@ const testimonials = [
 
 export function TestimonialsSection() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const { ref, isVisible } = useScrollReveal();
 
-  const next = () => {
-    setCurrentIndex((prev) => (prev + 1) % testimonials.length);
-  };
-
-  const prev = () => {
-    setCurrentIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length);
-  };
+  const next = () => setCurrentIndex((prev) => (prev + 1) % testimonials.length);
+  const prev = () => setCurrentIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length);
 
   return (
     <section className="py-20 bg-primary/5">
       <div className="container">
-        {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-12">
+        <div
+          ref={ref}
+          className="text-center max-w-2xl mx-auto mb-12"
+          style={{
+            opacity: isVisible ? 1 : 0,
+            transform: isVisible ? 'translateY(0)' : 'translateY(30px)',
+            transition: 'all 0.7s ease-out',
+          }}
+        >
           <p className="text-primary font-medium tracking-wider uppercase text-sm mb-2">
             Testimonials
           </p>
@@ -69,13 +73,11 @@ export function TestimonialsSection() {
           </p>
         </div>
 
-        {/* Testimonials Carousel */}
         <div className="relative max-w-4xl mx-auto">
-          {/* Navigation Buttons */}
           <Button
             variant="outline"
             size="icon"
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 rounded-full shadow-lg hidden md:flex"
+            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 rounded-full shadow-lg hidden md:flex hover:scale-110 transition-transform"
             onClick={prev}
           >
             <ChevronLeft className="h-5 w-5" />
@@ -83,45 +85,49 @@ export function TestimonialsSection() {
           <Button
             variant="outline"
             size="icon"
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 rounded-full shadow-lg hidden md:flex"
+            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 rounded-full shadow-lg hidden md:flex hover:scale-110 transition-transform"
             onClick={next}
           >
             <ChevronRight className="h-5 w-5" />
           </Button>
 
-          {/* Testimonial Card */}
-          <Card className="overflow-hidden shadow-xl">
+          <Card className="overflow-hidden shadow-xl hover-glow transition-all duration-500">
             <CardContent className="p-8 md:p-12">
-              <div className="flex flex-col md:flex-row gap-8 items-center">
-                {/* Image */}
+              <div
+                key={currentIndex}
+                className="flex flex-col md:flex-row gap-8 items-center"
+                style={{
+                  animation: 'slideUp 0.5s ease-out both',
+                }}
+              >
                 <div className="relative shrink-0">
-                  <div className="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden ring-4 ring-accent/30">
+                  <div className="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden ring-4 ring-accent/30 hover:ring-accent/60 transition-all duration-300">
                     <img
                       src={testimonials[currentIndex].image}
                       alt={testimonials[currentIndex].name}
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <div className="absolute -bottom-2 -right-2 p-2 rounded-full bg-accent text-accent-foreground">
+                  <div className="absolute -bottom-2 -right-2 p-2 rounded-full bg-accent text-accent-foreground animate-bounce-subtle">
                     <Quote className="h-5 w-5" />
                   </div>
                 </div>
 
-                {/* Content */}
                 <div className="flex-1 text-center md:text-left">
-                  {/* Rating */}
                   <div className="flex justify-center md:justify-start gap-1 mb-4">
                     {[...Array(testimonials[currentIndex].rating)].map((_, i) => (
-                      <Star key={i} className="h-5 w-5 fill-accent text-accent" />
+                      <Star
+                        key={i}
+                        className="h-5 w-5 fill-accent text-accent"
+                        style={{ animation: `scale-in 0.3s ease-out ${i * 80}ms both` }}
+                      />
                     ))}
                   </div>
 
-                  {/* Quote */}
                   <p className="text-lg md:text-xl text-foreground/90 italic leading-relaxed mb-6">
                     "{testimonials[currentIndex].content}"
                   </p>
 
-                  {/* Author */}
                   <div>
                     <p className="font-display text-xl font-semibold text-primary">
                       {testimonials[currentIndex].name}
@@ -135,22 +141,20 @@ export function TestimonialsSection() {
             </CardContent>
           </Card>
 
-          {/* Dots */}
           <div className="flex justify-center gap-2 mt-6">
             {testimonials.map((_, index) => (
               <button
                 key={index}
                 onClick={() => setCurrentIndex(index)}
-                className={`w-2 h-2 rounded-full transition-all ${
+                className={`h-2 rounded-full transition-all duration-300 ${
                   index === currentIndex
                     ? 'w-8 bg-primary'
-                    : 'bg-primary/30 hover:bg-primary/50'
+                    : 'w-2 bg-primary/30 hover:bg-primary/50'
                 }`}
               />
             ))}
           </div>
 
-          {/* Mobile Navigation */}
           <div className="flex justify-center gap-4 mt-4 md:hidden">
             <Button variant="outline" size="sm" onClick={prev}>
               <ChevronLeft className="h-4 w-4 mr-1" /> Previous
