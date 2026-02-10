@@ -1,18 +1,31 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useScrollReveal } from '@/hooks/useScrollReveal';
 
 export function CTASection() {
+  const { ref, isVisible } = useScrollReveal();
+
   return (
     <section className="py-20 relative overflow-hidden">
-      {/* Background */}
       <div className="absolute inset-0 burgundy-gradient" />
       <div className="absolute inset-0 hero-pattern opacity-30" />
 
-      {/* Content */}
+      {/* Floating orbs */}
+      <div className="absolute top-10 left-[10%] w-32 h-32 bg-accent/10 rounded-full blur-3xl animate-float" />
+      <div className="absolute bottom-10 right-[15%] w-24 h-24 bg-white/5 rounded-full blur-2xl animate-float-delayed" />
+
       <div className="container relative z-10">
-        <div className="max-w-3xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full text-white/90 text-sm mb-6">
+        <div
+          ref={ref}
+          className="max-w-3xl mx-auto text-center"
+          style={{
+            opacity: isVisible ? 1 : 0,
+            transform: isVisible ? 'translateY(0) scale(1)' : 'translateY(40px) scale(0.95)',
+            transition: 'all 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
+          }}
+        >
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full text-white/90 text-sm mb-6 animate-bounce-subtle">
             <Sparkles className="h-4 w-4" />
             <span>Join thousands of happy couples</span>
           </div>
@@ -30,7 +43,7 @@ export function CTASection() {
             <Button
               asChild
               size="lg"
-              className="gold-gradient hover:opacity-90 text-primary-foreground font-semibold gap-2"
+              className="gold-gradient hover:opacity-90 text-primary-foreground font-semibold gap-2 hover:scale-105 transition-transform duration-300"
             >
               <Link to="/auth?tab=signup">
                 Get Started Free
@@ -41,7 +54,7 @@ export function CTASection() {
               asChild
               size="lg"
               variant="outline"
-              className="border-white/30 text-white hover:bg-white/10"
+              className="border-white/30 text-white hover:bg-white/10 hover:scale-105 transition-transform duration-300"
             >
               <Link to="/become-vendor">Become a Vendor</Link>
             </Button>

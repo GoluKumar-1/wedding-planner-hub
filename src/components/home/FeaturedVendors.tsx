@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
+import { useScrollReveal, useStaggerReveal } from '@/hooks/useScrollReveal';
 
 interface Vendor {
   id: string;
@@ -17,18 +18,15 @@ interface Vendor {
   min_price: number | null;
   max_price: number | null;
   is_verified: boolean;
-  category: {
-    name: string;
-    slug: string;
-  } | null;
-  city: {
-    name: string;
-  } | null;
+  category: { name: string; slug: string } | null;
+  city: { name: string } | null;
 }
 
 export function FeaturedVendors() {
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [loading, setLoading] = useState(true);
+  const { ref: headerRef, isVisible: headerVisible } = useScrollReveal();
+  const { ref: gridRef, getDelay } = useStaggerReveal(8);
 
   useEffect(() => {
     fetchFeaturedVendors();
@@ -49,9 +47,7 @@ export function FeaturedVendors() {
       .order('rating', { ascending: false })
       .limit(8);
 
-    if (!error && data) {
-      setVendors(data as Vendor[]);
-    }
+    if (!error && data) setVendors(data as Vendor[]);
     setLoading(false);
   };
 
@@ -72,18 +68,24 @@ export function FeaturedVendors() {
     return images[Math.floor(Math.random() * images.length)];
   };
 
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    const card = e.currentTarget;
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+    card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+  };
+
   if (loading) {
     return (
       <section className="py-20">
         <div className="container">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[...Array(4)].map((_, i) => (
-              <Card key={i} className="overflow-hidden animate-pulse">
+              <Card key={i} className="overflow-hidden shimmer-loading">
                 <div className="h-48 bg-muted" />
                 <CardContent className="p-4 space-y-3">
                   <div className="h-4 bg-muted rounded w-3/4" />
                   <div className="h-3 bg-muted rounded w-1/2" />
-                  <div className="h-3 bg-muted rounded w-full" />
                 </CardContent>
               </Card>
             ))}
@@ -93,27 +95,18 @@ export function FeaturedVendors() {
     );
   }
 
-  // If no featured vendors, show placeholder content
   if (vendors.length === 0) {
     return (
       <section className="py-20">
         <div className="container">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <p className="text-primary font-medium tracking-wider uppercase text-sm mb-2">
-              Top Rated
-            </p>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-4">
-              Featured Vendors
-            </h2>
-            <p className="text-muted-foreground">
-              Handpicked wedding professionals trusted by thousands of happy couples.
-            </p>
+            <p className="text-primary font-medium tracking-wider uppercase text-sm mb-2">Top Rated</p>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-4">Featured Vendors</h2>
+            <p className="text-muted-foreground">Handpicked wedding professionals trusted by thousands of happy couples.</p>
           </div>
           <div className="text-center py-12">
             <p className="text-muted-foreground">Featured vendors coming soon!</p>
-            <Button asChild className="mt-4">
-              <Link to="/become-vendor">Become a Vendor</Link>
-            </Button>
+            <Button asChild className="mt-4"><Link to="/become-vendor">Become a Vendor</Link></Button>
           </div>
         </div>
       </section>
@@ -121,27 +114,30 @@ export function FeaturedVendors() {
   }
 
   return (
-     <section className="py-20 animate-fade-in">
+    <section className="py-20">
       <div className="container">
-        {/* Section Header */}
-         <div className="text-center max-w-2xl mx-auto mb-12 animate-slide-up">
-          <p className="text-primary font-medium tracking-wider uppercase text-sm mb-2">
-            Top Rated
-          </p>
-           <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-4 text-gradient">
-            Featured Vendors
-          </h2>
-          <p className="text-muted-foreground">
-            Handpicked wedding professionals trusted by thousands of happy couples.
-          </p>
+        <div
+          ref={headerRef}
+          className="text-center max-w-2xl mx-auto mb-12"
+          style={{
+            opacity: headerVisible ? 1 : 0,
+            transform: headerVisible ? 'translateY(0)' : 'translateY(30px)',
+            transition: 'all 0.7s ease-out',
+          }}
+        >
+          <p className="text-primary font-medium tracking-wider uppercase text-sm mb-2">Top Rated</p>
+          <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-4 text-gradient">Featured Vendors</h2>
+          <p className="text-muted-foreground">Handpicked wedding professionals trusted by thousands of happy couples.</p>
         </div>
 
-        {/* Vendors Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-           {vendors.map((vendor, index) => (
+        <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {vendors.map((vendor, index) => (
             <Link key={vendor.id} to={`/vendor/${vendor.slug}`}>
-               <Card className={`group overflow-hidden card-hover h-full hover-lift animate-slide-up stagger-${(index % 4) + 1}`}>
-                {/* Image */}
+              <Card
+                className="group overflow-hidden card-hover h-full tilt-card spotlight-card"
+                style={getDelay(index)}
+                onMouseMove={handleMouseMove}
+              >
                 <div className="relative h-48 overflow-hidden">
                   <img
                     src={getVendorImage(vendor)}
@@ -149,52 +145,32 @@ export function FeaturedVendors() {
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                  
-                  {/* Badges */}
                   <div className="absolute top-3 left-3 flex gap-2">
-                    {vendor.is_verified && (
-                      <Badge className="bg-accent text-accent-foreground">Verified</Badge>
-                    )}
-                    {vendor.category && (
-                      <Badge variant="secondary">{vendor.category.name}</Badge>
-                    )}
+                    {vendor.is_verified && <Badge className="bg-accent text-accent-foreground">Verified</Badge>}
+                    {vendor.category && <Badge variant="secondary">{vendor.category.name}</Badge>}
                   </div>
-                  
-                  {/* Wishlist Button */}
-                  <button className="absolute top-3 right-3 p-2 rounded-full bg-white/90 hover:bg-white transition-colors">
+                  <button className="absolute top-3 right-3 p-2 rounded-full bg-white/90 hover:bg-white hover:scale-110 transition-all">
                     <Heart className="h-4 w-4 text-primary" />
                   </button>
-
-                  {/* Price */}
                   <div className="absolute bottom-3 right-3">
-                    <Badge className="bg-white/90 text-foreground font-semibold">
-                      {formatPrice(vendor.min_price, vendor.max_price)}
-                    </Badge>
+                    <Badge className="bg-white/90 text-foreground font-semibold">{formatPrice(vendor.min_price, vendor.max_price)}</Badge>
                   </div>
                 </div>
-
-                {/* Content */}
                 <CardContent className="p-4">
                   <h3 className="font-display text-lg font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-1">
                     {vendor.business_name}
                   </h3>
-                  
                   {vendor.city && (
                     <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
-                      <MapPin className="h-3 w-3" />
-                      <span>{vendor.city.name}</span>
+                      <MapPin className="h-3 w-3" /><span>{vendor.city.name}</span>
                     </div>
                   )}
-                  
-                  {/* Rating */}
                   <div className="flex items-center gap-2 mt-3">
                     <div className="flex items-center gap-1 px-2 py-1 bg-accent/10 rounded-full">
                       <Star className="h-3 w-3 fill-accent text-accent" />
                       <span className="text-sm font-medium">{vendor.rating.toFixed(1)}</span>
                     </div>
-                    <span className="text-xs text-muted-foreground">
-                      ({vendor.review_count} reviews)
-                    </span>
+                    <span className="text-xs text-muted-foreground">({vendor.review_count} reviews)</span>
                   </div>
                 </CardContent>
               </Card>
@@ -202,13 +178,9 @@ export function FeaturedVendors() {
           ))}
         </div>
 
-        {/* View All */}
         <div className="text-center mt-10">
-          <Button asChild size="lg" variant="outline">
-            <Link to="/vendors" className="gap-2">
-              View All Vendors
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+          <Button asChild size="lg" variant="outline" className="hover:scale-105 transition-transform">
+            <Link to="/vendors" className="gap-2">View All Vendors<ArrowRight className="h-4 w-4" /></Link>
           </Button>
         </div>
       </div>
