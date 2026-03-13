@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Menu, X, Heart, User, LogOut, LayoutDashboard, Shield, MessageCircle } from 'lucide-react';
+import { Menu, X, Heart, User, LogOut, LayoutDashboard, Shield, MessageCircle, Wallet, ListChecks } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
