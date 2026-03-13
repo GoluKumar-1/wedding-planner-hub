@@ -141,8 +141,7 @@ export default function BudgetPlanner() {
     };
 
     if (editingItem) {
-      const { error } = await supabase
-        .from('budget_items')
+      const { error } = await budgetTable()
         .update(payload)
         .eq('id', editingItem.id);
       if (error) {
@@ -151,8 +150,7 @@ export default function BudgetPlanner() {
         toast({ title: 'Updated!', description: 'Budget item updated.' });
       }
     } else {
-      const { error } = await supabase
-        .from('budget_items')
+      const { error } = await budgetTable()
         .insert(payload);
       if (error) {
         toast({ variant: 'destructive', title: 'Error', description: 'Failed to add item.' });
