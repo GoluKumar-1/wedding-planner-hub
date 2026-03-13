@@ -388,6 +388,7 @@ export default function BudgetPlanner() {
                 <DialogContent className="sm:max-w-md">
                   <DialogHeader>
                     <DialogTitle>{editingItem ? 'Edit' : 'Add'} Budget Item</DialogTitle>
+                    <DialogDescription>Fill in the details for your budget item.</DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4 py-2">
                     <div className="space-y-2">

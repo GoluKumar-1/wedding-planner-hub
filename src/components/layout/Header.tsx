@@ -221,6 +221,20 @@ export function Header() {
                 >
                   Wishlist
                 </Link>
+                <Link
+                  to="/budget-planner"
+                  className="px-4 py-2 text-sm font-medium hover:bg-muted rounded-md"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Budget Planner
+                </Link>
+                <Link
+                  to="/wedding-checklist"
+                  className="px-4 py-2 text-sm font-medium hover:bg-muted rounded-md"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Wedding Checklist
+                </Link>
                 <button
                   onClick={() => {
                     handleSignOut();
