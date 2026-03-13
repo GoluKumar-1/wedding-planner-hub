@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
- import { Calendar, Heart, User, Loader2, PenLine } from 'lucide-react';
+ import { Calendar, Heart, User, Loader2, PenLine, Wallet, ListChecks } from 'lucide-react';
 import { BookingHistory } from '@/components/customer-dashboard/BookingHistory';
 import { WishlistManagement } from '@/components/customer-dashboard/WishlistManagement';
 import { ProfileSettings } from '@/components/customer-dashboard/ProfileSettings';
