@@ -204,6 +204,41 @@ export default function BudgetPlanner() {
   const filteredItems = activeCategory === 'all' ? items : items.filter(i => i.category === activeCategory);
 
   const fmt = (n: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
+  const fmtPlain = (n: number) => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(n);
+
+  const exportPDF = () => {
+    const doc = new jsPDF();
+    doc.setFontSize(20);
+    doc.text('Wedding Budget Summary', 14, 22);
+    doc.setFontSize(11);
+    doc.text(`Total Budget: ${fmt(stats.totalEstimated)}  |  Spent: ${fmt(stats.totalActual)}  |  Remaining: ${fmt(Math.abs(stats.savings))}`, 14, 32);
+
+    autoTable(doc, {
+      startY: 40,
+      head: [['Category', 'Item', 'Estimated (₹)', 'Actual (₹)', 'Paid', 'Notes']],
+      body: items.map(i => [
+        i.category, i.item_name, fmtPlain(Number(i.estimated_cost)),
+        fmtPlain(Number(i.actual_cost)), i.is_paid ? 'Yes' : 'No', i.notes || ''
+      ]),
+    });
+    doc.save('wedding-budget.pdf');
+    toast({ title: 'Exported!', description: 'Budget PDF downloaded.' });
+  };
+
+  const exportCSV = () => {
+    const headers = ['Category', 'Item Name', 'Estimated Cost', 'Actual Cost', 'Paid', 'Notes'];
+    const rows = items.map(i => [
+      i.category, i.item_name, Number(i.estimated_cost), Number(i.actual_cost),
+      i.is_paid ? 'Yes' : 'No', i.notes || ''
+    ]);
+    const csv = [headers, ...rows].map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'wedding-budget.csv'; a.click();
+    URL.revokeObjectURL(url);
+    toast({ title: 'Exported!', description: 'Budget CSV downloaded.' });
+  };
 
   if (authLoading || loading) {
     return (
