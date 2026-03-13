@@ -176,7 +176,7 @@ export default function BudgetPlanner() {
   };
 
   const togglePaid = async (item: BudgetItem) => {
-    await supabase.from('budget_items').update({ is_paid: !item.is_paid }).eq('id', item.id);
+    await budgetTable().update({ is_paid: !item.is_paid }).eq('id', item.id);
     fetchItems();
   };
 
