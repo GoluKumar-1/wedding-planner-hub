@@ -25,6 +25,7 @@ import Messages from "./pages/Messages";
 import Wishlist from "./pages/Wishlist";
 import Profile from "./pages/Profile";
 import BudgetPlanner from "./pages/BudgetPlanner";
+import WeddingChecklist from "./pages/WeddingChecklist";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
