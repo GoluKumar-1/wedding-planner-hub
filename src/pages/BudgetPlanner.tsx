@@ -21,8 +21,10 @@ import {
 } from '@/components/ui/select';
 import {
   Loader2, Plus, Trash2, Edit2, DollarSign, TrendingUp, PieChart,
-  CheckCircle2, AlertCircle, Wallet, Target, IndianRupee
+  CheckCircle2, AlertCircle, Wallet, Target, IndianRupee, Download, FileSpreadsheet
 } from 'lucide-react';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 const CATEGORIES = [
   { name: 'Venue', icon: '🏛️', color: 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300' },
