@@ -262,6 +262,16 @@ export default function BudgetPlanner() {
             <p className="text-primary-foreground/80 mt-2 max-w-xl">
               Set budgets per category, track every expense, and stay on top of your wedding finances.
             </p>
+            {items.length > 0 && (
+              <div className="flex gap-2 mt-4">
+                <Button variant="secondary" size="sm" onClick={exportPDF} className="gap-2">
+                  <Download className="h-4 w-4" /> Export PDF
+                </Button>
+                <Button variant="secondary" size="sm" onClick={exportCSV} className="gap-2">
+                  <FileSpreadsheet className="h-4 w-4" /> Export CSV
+                </Button>
+              </div>
+            )}
           </div>
         </div>
 
