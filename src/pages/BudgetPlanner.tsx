@@ -166,7 +166,7 @@ export default function BudgetPlanner() {
   };
 
   const handleDelete = async (id: string) => {
-    const { error } = await supabase.from('budget_items').delete().eq('id', id);
+    const { error } = await budgetTable().delete().eq('id', id);
     if (error) {
       toast({ variant: 'destructive', title: 'Error', description: 'Failed to delete item.' });
     } else {
