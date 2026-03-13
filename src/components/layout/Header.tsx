@@ -55,6 +55,27 @@ export function Header() {
           <Link to="/contact" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
             Contact
           </Link>
+          {user && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors flex items-center gap-1">
+                  Planning Tools
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem asChild>
+                  <Link to="/budget-planner" className="flex items-center gap-2">
+                    <Wallet className="h-4 w-4" /> Budget Planner
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/wedding-checklist" className="flex items-center gap-2">
+                    <ListChecks className="h-4 w-4" /> Wedding Checklist
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
           {userRole === 'admin' && (
             <Link to="/admin" className="text-sm font-medium text-primary hover:text-primary/80 transition-colors flex items-center gap-1">
               <Shield className="h-4 w-4" />
