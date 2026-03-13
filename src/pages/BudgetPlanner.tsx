@@ -85,15 +85,14 @@ export default function BudgetPlanner() {
   }, [user]);
 
   const fetchItems = async () => {
-    const { data, error } = await supabase
-      .from('budget_items')
+    const { data, error } = await budgetTable()
       .select('*')
       .order('created_at', { ascending: false });
 
     if (error) {
       toast({ variant: 'destructive', title: 'Error', description: 'Failed to load budget items.' });
     } else {
-      setItems((data as BudgetItem[]) || []);
+      setItems((data as unknown as BudgetItem[]) || []);
     }
     setLoading(false);
   };
