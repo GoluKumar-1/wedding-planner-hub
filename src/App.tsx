@@ -25,6 +25,7 @@ import Messages from "./pages/Messages";
 import Wishlist from "./pages/Wishlist";
 import Profile from "./pages/Profile";
 import BudgetPlanner from "./pages/BudgetPlanner";
+import WeddingChecklist from "./pages/WeddingChecklist";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -56,6 +57,7 @@ const App = () => (
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/budget-planner" element={<BudgetPlanner />} />
+              <Route path="/wedding-checklist" element={<WeddingChecklist />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

@@ -12,7 +12,7 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose, DialogDescription
 } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
@@ -21,8 +21,10 @@ import {
 } from '@/components/ui/select';
 import {
   Loader2, Plus, Trash2, Edit2, DollarSign, TrendingUp, PieChart,
-  CheckCircle2, AlertCircle, Wallet, Target, IndianRupee
+  CheckCircle2, AlertCircle, Wallet, Target, IndianRupee, Download, FileSpreadsheet
 } from 'lucide-react';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 const CATEGORIES = [
   { name: 'Venue', icon: '🏛️', color: 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300' },
@@ -202,6 +204,41 @@ export default function BudgetPlanner() {
   const filteredItems = activeCategory === 'all' ? items : items.filter(i => i.category === activeCategory);
 
   const fmt = (n: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
+  const fmtPlain = (n: number) => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(n);
+
+  const exportPDF = () => {
+    const doc = new jsPDF();
+    doc.setFontSize(20);
+    doc.text('Wedding Budget Summary', 14, 22);
+    doc.setFontSize(11);
+    doc.text(`Total Budget: ${fmt(stats.totalEstimated)}  |  Spent: ${fmt(stats.totalActual)}  |  Remaining: ${fmt(Math.abs(stats.savings))}`, 14, 32);
+
+    autoTable(doc, {
+      startY: 40,
+      head: [['Category', 'Item', 'Estimated (₹)', 'Actual (₹)', 'Paid', 'Notes']],
+      body: items.map(i => [
+        i.category, i.item_name, fmtPlain(Number(i.estimated_cost)),
+        fmtPlain(Number(i.actual_cost)), i.is_paid ? 'Yes' : 'No', i.notes || ''
+      ]),
+    });
+    doc.save('wedding-budget.pdf');
+    toast({ title: 'Exported!', description: 'Budget PDF downloaded.' });
+  };
+
+  const exportCSV = () => {
+    const headers = ['Category', 'Item Name', 'Estimated Cost', 'Actual Cost', 'Paid', 'Notes'];
+    const rows = items.map(i => [
+      i.category, i.item_name, Number(i.estimated_cost), Number(i.actual_cost),
+      i.is_paid ? 'Yes' : 'No', i.notes || ''
+    ]);
+    const csv = [headers, ...rows].map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'wedding-budget.csv'; a.click();
+    URL.revokeObjectURL(url);
+    toast({ title: 'Exported!', description: 'Budget CSV downloaded.' });
+  };
 
   if (authLoading || loading) {
     return (
@@ -225,6 +262,16 @@ export default function BudgetPlanner() {
             <p className="text-primary-foreground/80 mt-2 max-w-xl">
               Set budgets per category, track every expense, and stay on top of your wedding finances.
             </p>
+            {items.length > 0 && (
+              <div className="flex gap-2 mt-4">
+                <Button variant="secondary" size="sm" onClick={exportPDF} className="gap-2">
+                  <Download className="h-4 w-4" /> Export PDF
+                </Button>
+                <Button variant="secondary" size="sm" onClick={exportCSV} className="gap-2">
+                  <FileSpreadsheet className="h-4 w-4" /> Export CSV
+                </Button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -341,6 +388,7 @@ export default function BudgetPlanner() {
                 <DialogContent className="sm:max-w-md">
                   <DialogHeader>
                     <DialogTitle>{editingItem ? 'Edit' : 'Add'} Budget Item</DialogTitle>
+                    <DialogDescription>Fill in the details for your budget item.</DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4 py-2">
                     <div className="space-y-2">

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
- import { Calendar, Heart, User, Loader2, PenLine } from 'lucide-react';
+ import { Calendar, Heart, User, Loader2, PenLine, Wallet, ListChecks } from 'lucide-react';
 import { BookingHistory } from '@/components/customer-dashboard/BookingHistory';
 import { WishlistManagement } from '@/components/customer-dashboard/WishlistManagement';
 import { ProfileSettings } from '@/components/customer-dashboard/ProfileSettings';
@@ -46,6 +46,7 @@ export default function CustomerDashboard() {
         <div className="container mx-auto px-4 py-8">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
              <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:inline-grid">
+              {/* Planning tools linked externally */}
               <TabsTrigger value="bookings" className="flex items-center gap-2">
                 <Calendar className="h-4 w-4" />
                 <span className="hidden sm:inline">Bookings</span>

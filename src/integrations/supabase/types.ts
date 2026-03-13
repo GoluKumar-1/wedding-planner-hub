@@ -140,6 +140,42 @@ export type Database = {
           },
         ]
       }
+      budget_items: {
+        Row: {
+          actual_cost: number
+          category: string
+          created_at: string
+          estimated_cost: number
+          id: string
+          is_paid: boolean
+          item_name: string
+          notes: string | null
+          user_id: string
+        }
+        Insert: {
+          actual_cost?: number
+          category: string
+          created_at?: string
+          estimated_cost?: number
+          id?: string
+          is_paid?: boolean
+          item_name: string
+          notes?: string | null
+          user_id: string
+        }
+        Update: {
+          actual_cost?: number
+          category?: string
+          created_at?: string
+          estimated_cost?: number
+          id?: string
+          is_paid?: boolean
+          item_name?: string
+          notes?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -173,6 +209,42 @@ export type Database = {
           is_active?: boolean | null
           name?: string
           slug?: string
+        }
+        Relationships: []
+      }
+      checklist_items: {
+        Row: {
+          category: string
+          created_at: string
+          due_date: string | null
+          id: string
+          is_completed: boolean
+          notes: string | null
+          priority: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          is_completed?: boolean
+          notes?: string | null
+          priority?: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          is_completed?: boolean
+          notes?: string | null
+          priority?: string
+          title?: string
+          user_id?: string
         }
         Relationships: []
       }
