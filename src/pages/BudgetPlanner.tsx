@@ -39,6 +39,9 @@ const CATEGORIES = [
   { name: 'Miscellaneous', icon: '📋', color: 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-300' },
 ];
 
+// Table not yet in generated types, so we cast queries
+const budgetTable = () => supabase.from('budget_items' as any);
+
 interface BudgetItem {
   id: string;
   user_id: string;
