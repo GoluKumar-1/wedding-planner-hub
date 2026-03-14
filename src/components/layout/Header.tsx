@@ -73,6 +73,11 @@ export function Header() {
                     <ListChecks className="h-4 w-4" /> Wedding Checklist
                   </Link>
                 </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/guest-list" className="flex items-center gap-2">
+                    <Users className="h-4 w-4" /> Guest List
+                  </Link>
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           )}
