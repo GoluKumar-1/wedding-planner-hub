@@ -240,7 +240,13 @@ export function Header() {
                 >
                   Wedding Checklist
                 </Link>
-                <button
+                <Link
+                  to="/guest-list"
+                  className="px-4 py-2 text-sm font-medium hover:bg-muted rounded-md"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Guest List
+                </Link>
                   onClick={() => {
                     handleSignOut();
                     setIsMenuOpen(false);
