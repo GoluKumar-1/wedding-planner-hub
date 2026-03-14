@@ -14,6 +14,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      areas: {
+        Row: {
+          city_id: string
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+        }
+        Insert: {
+          city_id: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+        }
+        Update: {
+          city_id?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "areas_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       blog_posts: {
         Row: {
           author_id: string | null
@@ -369,6 +401,7 @@ export type Database = {
           email: string | null
           guest_list_id: string
           id: string
+          meal_preference: string | null
           name: string
           notes: string | null
           phone: string | null
@@ -381,6 +414,7 @@ export type Database = {
           email?: string | null
           guest_list_id: string
           id?: string
+          meal_preference?: string | null
           name: string
           notes?: string | null
           phone?: string | null
@@ -393,6 +427,7 @@ export type Database = {
           email?: string | null
           guest_list_id?: string
           id?: string
+          meal_preference?: string | null
           name?: string
           notes?: string | null
           phone?: string | null
@@ -408,6 +443,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      hero_slides: {
+        Row: {
+          created_at: string
+          display_order: number
+          id: string
+          image_url: string
+          is_active: boolean
+          subtitle: string | null
+          title: string | null
+        }
+        Insert: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          image_url: string
+          is_active?: boolean
+          subtitle?: string | null
+          title?: string | null
+        }
+        Update: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          image_url?: string
+          is_active?: boolean
+          subtitle?: string | null
+          title?: string | null
+        }
+        Relationships: []
       }
       messages: {
         Row: {

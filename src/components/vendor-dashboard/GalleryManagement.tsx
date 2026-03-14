@@ -1,15 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
-import { Upload, Trash2, GripVertical, Image as ImageIcon, Plus } from 'lucide-react';
+import { Upload, Trash2, Image as ImageIcon, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -62,19 +57,30 @@ export function GalleryManagement({ vendorId }: GalleryManagementProps) {
     setUploading(true);
 
     try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Not authenticated');
+
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
         const fileExt = file.name.split('.').pop();
-        const fileName = `${vendorId}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+        const fileName = `${user.id}/${vendorId}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
-        // For demo purposes, we'll use a placeholder URL
-        // In production, you'd upload to Supabase Storage
-        const imageUrl = URL.createObjectURL(file);
+        // Upload to Supabase Storage
+        const { error: uploadError } = await supabase.storage
+          .from('vendor-gallery')
+          .upload(fileName, file);
 
-        // Add to gallery
+        if (uploadError) throw uploadError;
+
+        // Get public URL
+        const { data: { publicUrl } } = supabase.storage
+          .from('vendor-gallery')
+          .getPublicUrl(fileName);
+
+        // Add to gallery table
         const { error } = await supabase.from('vendor_gallery').insert({
           vendor_id: vendorId,
-          image_url: imageUrl,
+          image_url: publicUrl,
           display_order: images.length + i,
         });
 
@@ -248,7 +254,6 @@ export function GalleryManagement({ vendorId }: GalleryManagementProps) {
             </Card>
           ))}
 
-          {/* Add More Card */}
           <Card
             className="aspect-square flex items-center justify-center cursor-pointer hover:bg-muted/50 transition-colors border-dashed"
             onClick={() => fileInputRef.current?.click()}
@@ -261,7 +266,6 @@ export function GalleryManagement({ vendorId }: GalleryManagementProps) {
         </div>
       )}
 
-      {/* Tips */}
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">Tips for a Great Gallery</CardTitle>
@@ -277,7 +281,6 @@ export function GalleryManagement({ vendorId }: GalleryManagementProps) {
         </CardContent>
       </Card>
 
-      {/* Delete Confirmation */}
       <Dialog open={!!deleteImage} onOpenChange={() => setDeleteImage(null)}>
         <DialogContent>
           <DialogHeader>
@@ -287,24 +290,17 @@ export function GalleryManagement({ vendorId }: GalleryManagementProps) {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteImage(null)}>
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={handleDelete}>
-              Delete
-            </Button>
+            <Button variant="outline" onClick={() => setDeleteImage(null)}>Cancel</Button>
+            <Button variant="destructive" onClick={handleDelete}>Delete</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Edit Caption Dialog */}
       <Dialog open={!!editCaption} onOpenChange={() => setEditCaption(null)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Edit Caption</DialogTitle>
-            <DialogDescription>
-              Add a caption to describe this image.
-            </DialogDescription>
+            <DialogDescription>Add a caption to describe this image.</DialogDescription>
           </DialogHeader>
           <div className="py-4">
             <Input
@@ -316,9 +312,7 @@ export function GalleryManagement({ vendorId }: GalleryManagementProps) {
             />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setEditCaption(null)}>
-              Cancel
-            </Button>
+            <Button variant="outline" onClick={() => setEditCaption(null)}>Cancel</Button>
             <Button onClick={handleCaptionUpdate}>Save Caption</Button>
           </DialogFooter>
         </DialogContent>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Menu, X, Heart, User, LogOut, LayoutDashboard, Shield, MessageCircle, Wallet, ListChecks } from 'lucide-react';
+import { Menu, X, Heart, User, LogOut, LayoutDashboard, Shield, MessageCircle, Wallet, ListChecks, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -71,6 +71,11 @@ export function Header() {
                 <DropdownMenuItem asChild>
                   <Link to="/wedding-checklist" className="flex items-center gap-2">
                     <ListChecks className="h-4 w-4" /> Wedding Checklist
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/guest-list" className="flex items-center gap-2">
+                    <Users className="h-4 w-4" /> Guest List
                   </Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -234,6 +239,13 @@ export function Header() {
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Wedding Checklist
+                </Link>
+                <Link
+                  to="/guest-list"
+                  className="px-4 py-2 text-sm font-medium hover:bg-muted rounded-md"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Guest List
                 </Link>
                 <button
                   onClick={() => {
