@@ -247,6 +247,7 @@ export function Header() {
                 >
                   Guest List
                 </Link>
+                <button
                   onClick={() => {
                     handleSignOut();
                     setIsMenuOpen(false);
