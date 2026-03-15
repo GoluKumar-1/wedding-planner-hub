@@ -242,6 +242,21 @@ export default function BudgetPlanner() {
     toast({ title: 'Exported!', description: 'Budget CSV downloaded.' });
   };
 
+  const getAISuggestions = async () => {
+    setAiLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('ai-budget-suggest', {
+        body: { totalBudget: stats.totalEstimated || 500000, currentItems: items, guestCount: 200 },
+      });
+      if (error) throw error;
+      setAiSuggestions(data);
+    } catch {
+      toast({ variant: 'destructive', title: 'Error', description: 'Failed to get AI suggestions.' });
+    }
+    setAiLoading(false);
+  };
+  };
+
   if (authLoading || loading) {
     return (
       <Layout>
