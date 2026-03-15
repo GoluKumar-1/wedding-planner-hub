@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { AIChatAssistant } from "@/components/ai/AIChatAssistant";
 
 // Pages
 import Index from "./pages/Index";
@@ -27,6 +28,9 @@ import Profile from "./pages/Profile";
 import BudgetPlanner from "./pages/BudgetPlanner";
 import WeddingChecklist from "./pages/WeddingChecklist";
 import GuestList from "./pages/GuestList";
+import WeddingThemes from "./pages/WeddingThemes";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsOfService from "./pages/TermsOfService";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -60,9 +64,13 @@ const App = () => (
               <Route path="/budget-planner" element={<BudgetPlanner />} />
               <Route path="/wedding-checklist" element={<WeddingChecklist />} />
               <Route path="/guest-list" element={<GuestList />} />
+              <Route path="/wedding-themes" element={<WeddingThemes />} />
+              <Route path="/privacy" element={<PrivacyPolicy />} />
+              <Route path="/terms" element={<TermsOfService />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
+            <AIChatAssistant />
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
