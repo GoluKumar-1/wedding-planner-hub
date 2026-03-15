@@ -78,6 +78,11 @@ export function Header() {
                     <Users className="h-4 w-4" /> Guest List
                   </Link>
                 </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/wedding-themes" className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4" /> AI Theme Ideas
+                  </Link>
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           )}
