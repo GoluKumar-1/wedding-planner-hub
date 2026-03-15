@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/select';
 import {
   Loader2, Plus, Trash2, Edit2, DollarSign, TrendingUp, PieChart,
-  CheckCircle2, AlertCircle, Wallet, Target, IndianRupee, Download, FileSpreadsheet
+  CheckCircle2, AlertCircle, Wallet, Target, IndianRupee, Download, FileSpreadsheet, Sparkles
 } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
