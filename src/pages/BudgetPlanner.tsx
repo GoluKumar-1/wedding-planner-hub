@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/select';
 import {
   Loader2, Plus, Trash2, Edit2, DollarSign, TrendingUp, PieChart,
-  CheckCircle2, AlertCircle, Wallet, Target, IndianRupee, Download, FileSpreadsheet
+  CheckCircle2, AlertCircle, Wallet, Target, IndianRupee, Download, FileSpreadsheet, Sparkles
 } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -75,6 +75,8 @@ export default function BudgetPlanner() {
   const [formPaid, setFormPaid] = useState(false);
   const [formNotes, setFormNotes] = useState('');
   const [saving, setSaving] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiSuggestions, setAiSuggestions] = useState<any>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -240,6 +242,20 @@ export default function BudgetPlanner() {
     toast({ title: 'Exported!', description: 'Budget CSV downloaded.' });
   };
 
+  const getAISuggestions = async () => {
+    setAiLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('ai-budget-suggest', {
+        body: { totalBudget: stats.totalEstimated || 500000, currentItems: items, guestCount: 200 },
+      });
+      if (error) throw error;
+      setAiSuggestions(data);
+    } catch {
+      toast({ variant: 'destructive', title: 'Error', description: 'Failed to get AI suggestions.' });
+    }
+    setAiLoading(false);
+  };
+
   if (authLoading || loading) {
     return (
       <Layout>
@@ -269,6 +285,10 @@ export default function BudgetPlanner() {
                 </Button>
                 <Button variant="secondary" size="sm" onClick={exportCSV} className="gap-2">
                   <FileSpreadsheet className="h-4 w-4" /> Export CSV
+                </Button>
+                <Button variant="secondary" size="sm" onClick={getAISuggestions} disabled={aiLoading} className="gap-2">
+                  {aiLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                  AI Suggestions
                 </Button>
               </div>
             )}
@@ -338,6 +358,49 @@ export default function BudgetPlanner() {
                   <span className="font-medium">{Math.round((stats.totalActual / stats.totalEstimated) * 100)}%</span>
                 </div>
                 <Progress value={Math.min((stats.totalActual / stats.totalEstimated) * 100, 100)} className="h-3" />
+              </CardContent>
+            </Card>
+          )}
+
+          {/* AI Suggestions */}
+          {aiSuggestions && (
+            <Card className="border-primary/30 bg-primary/5">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Sparkles className="h-5 w-5 text-primary" /> AI Budget Suggestions
+                </CardTitle>
+                <CardDescription>Smart recommendations based on your wedding budget</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {aiSuggestions.overall_tips?.length > 0 && (
+                  <div className="space-y-2">
+                    <h4 className="font-medium text-sm">💡 Tips</h4>
+                    <ul className="text-sm text-muted-foreground space-y-1">
+                      {aiSuggestions.overall_tips.map((tip: string, i: number) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <span className="text-accent mt-0.5">•</span> {tip}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {aiSuggestions.suggestions?.length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {aiSuggestions.suggestions.map((s: any, i: number) => (
+                      <div key={i} className="p-3 rounded-lg border bg-card">
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <p className="font-medium text-sm">{s.item_name}</p>
+                            <p className="text-xs text-muted-foreground">{s.category}</p>
+                          </div>
+                          <Badge variant="outline">{fmt(s.estimated_cost)}</Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1">{s.tip}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <Button variant="ghost" size="sm" onClick={() => setAiSuggestions(null)}>Dismiss</Button>
               </CardContent>
             </Card>
           )}
