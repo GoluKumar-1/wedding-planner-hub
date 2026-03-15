@@ -287,6 +287,10 @@ export default function BudgetPlanner() {
                 <Button variant="secondary" size="sm" onClick={exportCSV} className="gap-2">
                   <FileSpreadsheet className="h-4 w-4" /> Export CSV
                 </Button>
+                <Button variant="secondary" size="sm" onClick={getAISuggestions} disabled={aiLoading} className="gap-2">
+                  {aiLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                  AI Suggestions
+                </Button>
               </div>
             )}
           </div>
