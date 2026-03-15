@@ -363,6 +363,49 @@ export default function BudgetPlanner() {
             </Card>
           )}
 
+          {/* AI Suggestions */}
+          {aiSuggestions && (
+            <Card className="border-primary/30 bg-primary/5">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Sparkles className="h-5 w-5 text-primary" /> AI Budget Suggestions
+                </CardTitle>
+                <CardDescription>Smart recommendations based on your wedding budget</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {aiSuggestions.overall_tips?.length > 0 && (
+                  <div className="space-y-2">
+                    <h4 className="font-medium text-sm">💡 Tips</h4>
+                    <ul className="text-sm text-muted-foreground space-y-1">
+                      {aiSuggestions.overall_tips.map((tip: string, i: number) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <span className="text-accent mt-0.5">•</span> {tip}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {aiSuggestions.suggestions?.length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {aiSuggestions.suggestions.map((s: any, i: number) => (
+                      <div key={i} className="p-3 rounded-lg border bg-card">
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <p className="font-medium text-sm">{s.item_name}</p>
+                            <p className="text-xs text-muted-foreground">{s.category}</p>
+                          </div>
+                          <Badge variant="outline">{fmt(s.estimated_cost)}</Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1">{s.tip}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <Button variant="ghost" size="sm" onClick={() => setAiSuggestions(null)}>Dismiss</Button>
+              </CardContent>
+            </Card>
+          )}
+
           {/* Category Breakdown */}
           {stats.byCategory.length > 0 && (
             <Card>
