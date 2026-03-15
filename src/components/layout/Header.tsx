@@ -252,6 +252,13 @@ export function Header() {
                 >
                   Guest List
                 </Link>
+                <Link
+                  to="/wedding-themes"
+                  className="px-4 py-2 text-sm font-medium hover:bg-muted rounded-md"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  AI Theme Ideas
+                </Link>
                 <button
                   onClick={() => {
                     handleSignOut();
