@@ -255,7 +255,6 @@ export default function BudgetPlanner() {
     }
     setAiLoading(false);
   };
-  };
 
   if (authLoading || loading) {
     return (
