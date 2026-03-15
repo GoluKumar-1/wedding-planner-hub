@@ -75,6 +75,8 @@ export default function BudgetPlanner() {
   const [formPaid, setFormPaid] = useState(false);
   const [formNotes, setFormNotes] = useState('');
   const [saving, setSaving] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiSuggestions, setAiSuggestions] = useState<any>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
