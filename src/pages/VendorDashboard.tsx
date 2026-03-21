@@ -25,6 +25,7 @@ import { VendorSettings } from '@/components/vendor-dashboard/VendorSettings';
 import { AvailabilityCalendar } from '@/components/vendor-dashboard/AvailabilityCalendar';
 import { BlogSubmitForm } from '@/components/blog/BlogSubmitForm';
 import { EarningsOverview } from '@/components/vendor-dashboard/EarningsOverview';
+import { VendorWallet } from '@/components/vendor-dashboard/VendorWallet';
 import { cn } from '@/lib/utils';
 
 interface Vendor {
