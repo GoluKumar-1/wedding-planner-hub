@@ -10,6 +10,7 @@ import {
   X,
   ChevronRight,
   CalendarDays,
+  Wallet,
   PenLine,
   TrendingUp
 } from 'lucide-react';
