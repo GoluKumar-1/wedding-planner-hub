@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
-import { BarChart3, Users, Store, Shield, FileText, UserCircle, MapPin, Image, Layers, ClipboardList } from 'lucide-react';
+import { BarChart3, Users, Store, Shield, FileText, UserCircle, MapPin, Image, Layers, ClipboardList, IndianRupee } from 'lucide-react';
 import { AdminAnalytics } from '@/components/admin/AdminAnalytics';
 import { VendorApprovals } from '@/components/admin/VendorApprovals';
 import { UserManagement } from '@/components/admin/UserManagement';
