@@ -64,6 +64,7 @@ export default function Admin() {
             <TabsTrigger value="payments" className="flex items-center gap-2">
               <IndianRupee className="h-4 w-4" />
               <span className="hidden sm:inline">Payments</span>
+            </TabsTrigger>
             <TabsTrigger value="vendors" className="flex items-center gap-2">
               <Store className="h-4 w-4" />
               <span className="hidden sm:inline">Vendors</span>
