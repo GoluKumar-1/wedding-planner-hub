@@ -38,6 +38,7 @@ interface Vendor {
 const menuItems = [
   { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'earnings', label: 'Earnings', icon: TrendingUp },
+  { id: 'wallet', label: 'Wallet', icon: Wallet },
   { id: 'bookings', label: 'Bookings', icon: Calendar },
   { id: 'availability', label: 'Availability', icon: CalendarDays },
   { id: 'gallery', label: 'Gallery', icon: Images },
