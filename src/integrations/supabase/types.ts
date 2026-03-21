@@ -553,6 +553,157 @@ export type Database = {
           },
         ]
       }
+      payment_transactions: {
+        Row: {
+          admin_earnings: number
+          amount: number
+          booking_id: string
+          cancellation_fee: number
+          created_at: string
+          customer_id: string
+          gst_fee: number
+          id: string
+          is_refunded: boolean | null
+          late_penalty: number
+          markup_amount: number
+          net_vendor_amount: number
+          payment_method: string
+          payment_type: string
+          platform_fee: number
+          razorpay_order_id: string | null
+          razorpay_payment_id: string | null
+          razorpay_signature: string | null
+          refund_amount: number | null
+          refund_reason: string | null
+          status: string
+          updated_at: string
+          vendor_commission: number
+          vendor_id: string
+        }
+        Insert: {
+          admin_earnings?: number
+          amount?: number
+          booking_id: string
+          cancellation_fee?: number
+          created_at?: string
+          customer_id: string
+          gst_fee?: number
+          id?: string
+          is_refunded?: boolean | null
+          late_penalty?: number
+          markup_amount?: number
+          net_vendor_amount?: number
+          payment_method?: string
+          payment_type?: string
+          platform_fee?: number
+          razorpay_order_id?: string | null
+          razorpay_payment_id?: string | null
+          razorpay_signature?: string | null
+          refund_amount?: number | null
+          refund_reason?: string | null
+          status?: string
+          updated_at?: string
+          vendor_commission?: number
+          vendor_id: string
+        }
+        Update: {
+          admin_earnings?: number
+          amount?: number
+          booking_id?: string
+          cancellation_fee?: number
+          created_at?: string
+          customer_id?: string
+          gst_fee?: number
+          id?: string
+          is_refunded?: boolean | null
+          late_penalty?: number
+          markup_amount?: number
+          net_vendor_amount?: number
+          payment_method?: string
+          payment_type?: string
+          platform_fee?: number
+          razorpay_order_id?: string | null
+          razorpay_payment_id?: string | null
+          razorpay_signature?: string | null
+          refund_amount?: number | null
+          refund_reason?: string | null
+          status?: string
+          updated_at?: string
+          vendor_commission?: number
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_transactions_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payout_requests: {
+        Row: {
+          admin_notes: string | null
+          amount: number
+          created_at: string
+          id: string
+          processed_at: string | null
+          status: string
+          vendor_id: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          amount: number
+          created_at?: string
+          id?: string
+          processed_at?: string | null
+          status?: string
+          vendor_id: string
+        }
+        Update: {
+          admin_notes?: string | null
+          amount?: number
+          created_at?: string
+          id?: string
+          processed_at?: string | null
+          status?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payout_requests_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_settings: {
+        Row: {
+          description: string | null
+          id: string
+          key: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          description?: string | null
+          id?: string
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          description?: string | null
+          id?: string
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -726,6 +877,50 @@ export type Database = {
           },
         ]
       }
+      vendor_bank_details: {
+        Row: {
+          account_holder_name: string
+          account_number: string
+          bank_name: string
+          created_at: string
+          id: string
+          ifsc_code: string
+          updated_at: string
+          upi_id: string | null
+          vendor_id: string
+        }
+        Insert: {
+          account_holder_name: string
+          account_number: string
+          bank_name: string
+          created_at?: string
+          id?: string
+          ifsc_code: string
+          updated_at?: string
+          upi_id?: string | null
+          vendor_id: string
+        }
+        Update: {
+          account_holder_name?: string
+          account_number?: string
+          bank_name?: string
+          created_at?: string
+          id?: string
+          ifsc_code?: string
+          updated_at?: string
+          upi_id?: string | null
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_bank_details_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: true
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vendor_gallery: {
         Row: {
           caption: string | null
@@ -800,6 +995,47 @@ export type Database = {
             foreignKeyName: "vendor_packages_vendor_id_fkey"
             columns: ["vendor_id"]
             isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vendor_wallets: {
+        Row: {
+          balance: number
+          created_at: string
+          held_amount: number
+          id: string
+          total_earned: number
+          total_withdrawn: number
+          updated_at: string
+          vendor_id: string
+        }
+        Insert: {
+          balance?: number
+          created_at?: string
+          held_amount?: number
+          id?: string
+          total_earned?: number
+          total_withdrawn?: number
+          updated_at?: string
+          vendor_id: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          held_amount?: number
+          id?: string
+          total_earned?: number
+          total_withdrawn?: number
+          updated_at?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_wallets_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: true
             referencedRelation: "vendors"
             referencedColumns: ["id"]
           },
@@ -897,6 +1133,54 @@ export type Database = {
             columns: ["city_id"]
             isOneToOne: false
             referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wallet_transactions: {
+        Row: {
+          amount: number
+          booking_id: string | null
+          created_at: string
+          description: string | null
+          id: string
+          status: string
+          type: string
+          vendor_id: string
+        }
+        Insert: {
+          amount: number
+          booking_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          status?: string
+          type: string
+          vendor_id: string
+        }
+        Update: {
+          amount?: number
+          booking_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          status?: string
+          type?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_transactions_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wallet_transactions_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
             referencedColumns: ["id"]
           },
         ]
