@@ -10,6 +10,7 @@ import {
   X,
   ChevronRight,
   CalendarDays,
+  Wallet,
   PenLine,
   TrendingUp
 } from 'lucide-react';
@@ -24,6 +25,7 @@ import { VendorSettings } from '@/components/vendor-dashboard/VendorSettings';
 import { AvailabilityCalendar } from '@/components/vendor-dashboard/AvailabilityCalendar';
 import { BlogSubmitForm } from '@/components/blog/BlogSubmitForm';
 import { EarningsOverview } from '@/components/vendor-dashboard/EarningsOverview';
+import { VendorWallet } from '@/components/vendor-dashboard/VendorWallet';
 import { cn } from '@/lib/utils';
 
 interface Vendor {
@@ -36,6 +38,7 @@ interface Vendor {
 const menuItems = [
   { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'earnings', label: 'Earnings', icon: TrendingUp },
+  { id: 'wallet', label: 'Wallet', icon: Wallet },
   { id: 'bookings', label: 'Bookings', icon: Calendar },
   { id: 'availability', label: 'Availability', icon: CalendarDays },
   { id: 'gallery', label: 'Gallery', icon: Images },
@@ -115,6 +118,8 @@ export default function VendorDashboard() {
         return <DashboardOverview vendorId={vendor.id} />;
       case 'earnings':
         return <EarningsOverview vendorId={vendor.id} />;
+      case 'wallet':
+        return <VendorWallet vendorId={vendor.id} />;
       case 'bookings':
         return <BookingManagement vendorId={vendor.id} />;
       case 'availability':

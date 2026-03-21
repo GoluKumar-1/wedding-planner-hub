@@ -1,0 +1,266 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
+import { IndianRupee, TrendingUp, AlertTriangle, CheckCircle, XCircle, RefreshCw } from 'lucide-react';
+import { useState } from 'react';
+
+export function PaymentManagement() {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const { data: transactions, isLoading } = useQuery({
+    queryKey: ['admin-payments'],
+    queryFn: async () => {
+      const { data } = await supabase.from('payment_transactions').select(`
+        *, vendor:vendors(business_name), booking:bookings(event_date, event_type)
+      `).order('created_at', { ascending: false });
+      return data || [];
+    },
+  });
+
+  const { data: payouts } = useQuery({
+    queryKey: ['admin-payouts'],
+    queryFn: async () => {
+      const { data } = await supabase.from('payout_requests').select(`*, vendor:vendors(business_name)`).order('created_at', { ascending: false });
+      return data || [];
+    },
+  });
+
+  const { data: profiles } = useQuery({
+    queryKey: ['admin-profiles-for-payments'],
+    queryFn: async () => {
+      const { data } = await supabase.from('profiles').select('user_id, full_name');
+      return data || [];
+    },
+  });
+
+  const { data: settings } = useQuery({
+    queryKey: ['platform-settings'],
+    queryFn: async () => {
+      const { data } = await supabase.from('platform_settings').select('*');
+      return data || [];
+    },
+  });
+
+  const getCustomerName = (id: string) => profiles?.find((p: any) => p.user_id === id)?.full_name || 'Unknown';
+
+  const totalRevenue = transactions?.reduce((s: number, t: any) => s + (t.admin_earnings || 0), 0) || 0;
+  const totalCollected = transactions?.filter((t: any) => t.status === 'completed').reduce((s: number, t: any) => s + (t.amount || 0), 0) || 0;
+  const pendingPayouts = payouts?.filter((p: any) => p.status === 'pending').reduce((s: number, p: any) => s + (p.amount || 0), 0) || 0;
+  const totalRefunded = transactions?.filter((t: any) => t.is_refunded).reduce((s: number, t: any) => s + (t.refund_amount || 0), 0) || 0;
+
+  const processRefund = useMutation({
+    mutationFn: async ({ bookingId, percent, reason }: { bookingId: string; percent: number; reason: string }) => {
+      const { data, error } = await supabase.functions.invoke('razorpay-payment', {
+        body: { action: 'process-refund', bookingId, refundPercent: percent, reason },
+      });
+      if (error || data?.error) throw new Error(data?.error || 'Refund failed');
+    },
+    onSuccess: () => {
+      toast({ title: 'Refund processed' });
+      queryClient.invalidateQueries({ queryKey: ['admin-payments'] });
+    },
+  });
+
+  const releasePayment = useMutation({
+    mutationFn: async (bookingId: string) => {
+      const { data, error } = await supabase.functions.invoke('razorpay-payment', {
+        body: { action: 'release-payment', bookingId },
+      });
+      if (error || data?.error) throw new Error(data?.error || 'Release failed');
+    },
+    onSuccess: () => {
+      toast({ title: 'Payment released to vendor' });
+      queryClient.invalidateQueries({ queryKey: ['admin-payments'] });
+    },
+  });
+
+  const approvePayout = useMutation({
+    mutationFn: async ({ id, status, notes }: { id: string; status: string; notes?: string }) => {
+      await supabase.from('payout_requests').update({
+        status, admin_notes: notes, processed_at: new Date().toISOString(),
+      }).eq('id', id);
+    },
+    onSuccess: () => {
+      toast({ title: 'Payout updated' });
+      queryClient.invalidateQueries({ queryKey: ['admin-payouts'] });
+    },
+  });
+
+  const fmt = (n: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
+
+  if (isLoading) return <div className="space-y-4">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}</div>;
+
+  return (
+    <div className="space-y-6">
+      {/* Summary */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {[
+          { label: 'Admin Earnings', value: totalRevenue, icon: TrendingUp, color: 'text-green-600' },
+          { label: 'Total Collected', value: totalCollected, icon: IndianRupee, color: 'text-blue-600' },
+          { label: 'Pending Payouts', value: pendingPayouts, icon: AlertTriangle, color: 'text-amber-600' },
+          { label: 'Total Refunded', value: totalRefunded, icon: RefreshCw, color: 'text-red-600' },
+        ].map(item => (
+          <Card key={item.label}>
+            <CardContent className="pt-4">
+              <item.icon className={`h-5 w-5 ${item.color} mb-1`} />
+              <p className="text-2xl font-bold">{fmt(item.value)}</p>
+              <p className="text-xs text-muted-foreground">{item.label}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Tabs defaultValue="transactions">
+        <TabsList>
+          <TabsTrigger value="transactions">Transactions</TabsTrigger>
+          <TabsTrigger value="payouts">Payout Requests</TabsTrigger>
+          <TabsTrigger value="settings">Fee Settings</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="transactions">
+          <Card>
+            <CardHeader>
+              <CardTitle>All Transactions</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Customer</TableHead>
+                    <TableHead>Vendor</TableHead>
+                    <TableHead>Amount</TableHead>
+                    <TableHead>Admin Earn</TableHead>
+                    <TableHead>Method</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {transactions?.map((t: any) => (
+                    <TableRow key={t.id}>
+                      <TableCell>{new Date(t.created_at).toLocaleDateString('en-IN')}</TableCell>
+                      <TableCell>{getCustomerName(t.customer_id)}</TableCell>
+                      <TableCell>{(t.vendor as any)?.business_name || 'N/A'}</TableCell>
+                      <TableCell className="font-medium">{fmt(t.amount)}</TableCell>
+                      <TableCell className="text-green-600 font-medium">{fmt(t.admin_earnings)}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className="capitalize">{t.payment_method}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={t.status === 'completed' ? 'default' : t.status === 'refunded' ? 'destructive' : 'secondary'} className="capitalize">
+                          {t.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex gap-1">
+                          {t.status === 'completed' && !t.is_refunded && (
+                            <>
+                              <Button size="sm" variant="outline" onClick={() => releasePayment.mutate(t.booking_id)}>
+                                <CheckCircle className="h-3 w-3 mr-1" />Release
+                              </Button>
+                              <Button size="sm" variant="destructive" onClick={() => processRefund.mutate({ bookingId: t.booking_id, percent: 100, reason: 'Admin refund' })}>
+                                <XCircle className="h-3 w-3 mr-1" />Refund
+                              </Button>
+                            </>
+                          )}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="payouts">
+          <Card>
+            <CardHeader>
+              <CardTitle>Vendor Payout Requests</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Vendor</TableHead>
+                    <TableHead>Amount</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {payouts?.map((p: any) => (
+                    <TableRow key={p.id}>
+                      <TableCell>{new Date(p.created_at).toLocaleDateString('en-IN')}</TableCell>
+                      <TableCell>{(p.vendor as any)?.business_name}</TableCell>
+                      <TableCell className="font-medium">{fmt(p.amount)}</TableCell>
+                      <TableCell>
+                        <Badge variant={p.status === 'completed' ? 'default' : p.status === 'rejected' ? 'destructive' : 'secondary'} className="capitalize">
+                          {p.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {p.status === 'pending' && (
+                          <div className="flex gap-1">
+                            <Button size="sm" onClick={() => approvePayout.mutate({ id: p.id, status: 'completed', notes: 'Processed' })}>
+                              Approve
+                            </Button>
+                            <Button size="sm" variant="destructive" onClick={() => approvePayout.mutate({ id: p.id, status: 'rejected', notes: 'Rejected' })}>
+                              Reject
+                            </Button>
+                          </div>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {(!payouts || payouts.length === 0) && (
+                    <TableRow>
+                      <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">No payout requests</TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="settings">
+          <Card>
+            <CardHeader>
+              <CardTitle>Platform Fee Configuration</CardTitle>
+              <CardDescription>Manage all platform fees and charges</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid sm:grid-cols-2 gap-4">
+                {settings?.map((s: any) => (
+                  <div key={s.id} className="space-y-1">
+                    <label className="text-sm font-medium">{s.description}</label>
+                    <div className="flex gap-2">
+                      <Input defaultValue={s.value} id={`setting-${s.key}`} />
+                      <Button size="sm" onClick={async () => {
+                        const val = (document.getElementById(`setting-${s.key}`) as HTMLInputElement).value;
+                        await supabase.from('platform_settings').update({ value: val }).eq('key', s.key);
+                        toast({ title: 'Setting updated' });
+                        queryClient.invalidateQueries({ queryKey: ['platform-settings'] });
+                      }}>Save</Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

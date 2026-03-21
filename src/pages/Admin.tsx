@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
-import { BarChart3, Users, Store, Shield, FileText, UserCircle, MapPin, Image, Layers, ClipboardList } from 'lucide-react';
+import { BarChart3, Users, Store, Shield, FileText, UserCircle, MapPin, Image, Layers, ClipboardList, IndianRupee } from 'lucide-react';
 import { AdminAnalytics } from '@/components/admin/AdminAnalytics';
 import { VendorApprovals } from '@/components/admin/VendorApprovals';
 import { UserManagement } from '@/components/admin/UserManagement';
@@ -13,6 +13,7 @@ import { CategoryManagement } from '@/components/admin/CategoryManagement';
 import { CityManagement } from '@/components/admin/CityManagement';
 import { HeroSlideManagement } from '@/components/admin/HeroSlideManagement';
 import { BookingMonitoring } from '@/components/admin/BookingMonitoring';
+import { PaymentManagement } from '@/components/admin/PaymentManagement';
 
 export default function Admin() {
   const { user, loading, userRole } = useAuth();
@@ -60,6 +61,10 @@ export default function Admin() {
               <ClipboardList className="h-4 w-4" />
               <span className="hidden sm:inline">Bookings</span>
             </TabsTrigger>
+            <TabsTrigger value="payments" className="flex items-center gap-2">
+              <IndianRupee className="h-4 w-4" />
+              <span className="hidden sm:inline">Payments</span>
+            </TabsTrigger>
             <TabsTrigger value="vendors" className="flex items-center gap-2">
               <Store className="h-4 w-4" />
               <span className="hidden sm:inline">Vendors</span>
@@ -92,6 +97,7 @@ export default function Admin() {
 
           <TabsContent value="analytics"><AdminAnalytics /></TabsContent>
           <TabsContent value="bookings"><BookingMonitoring /></TabsContent>
+          <TabsContent value="payments"><PaymentManagement /></TabsContent>
           <TabsContent value="vendors"><VendorApprovals /></TabsContent>
           <TabsContent value="users"><UserManagement /></TabsContent>
           <TabsContent value="categories"><CategoryManagement /></TabsContent>
