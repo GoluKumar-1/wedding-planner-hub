@@ -13,6 +13,7 @@ import { CategoryManagement } from '@/components/admin/CategoryManagement';
 import { CityManagement } from '@/components/admin/CityManagement';
 import { HeroSlideManagement } from '@/components/admin/HeroSlideManagement';
 import { BookingMonitoring } from '@/components/admin/BookingMonitoring';
+import { PaymentManagement } from '@/components/admin/PaymentManagement';
 
 export default function Admin() {
   const { user, loading, userRole } = useAuth();
