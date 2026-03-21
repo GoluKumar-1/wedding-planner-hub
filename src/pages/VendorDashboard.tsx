@@ -118,6 +118,8 @@ export default function VendorDashboard() {
         return <DashboardOverview vendorId={vendor.id} />;
       case 'earnings':
         return <EarningsOverview vendorId={vendor.id} />;
+      case 'wallet':
+        return <VendorWallet vendorId={vendor.id} />;
       case 'bookings':
         return <BookingManagement vendorId={vendor.id} />;
       case 'availability':
