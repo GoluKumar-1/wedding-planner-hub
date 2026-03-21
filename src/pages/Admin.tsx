@@ -96,6 +96,7 @@ export default function Admin() {
 
           <TabsContent value="analytics"><AdminAnalytics /></TabsContent>
           <TabsContent value="bookings"><BookingMonitoring /></TabsContent>
+          <TabsContent value="payments"><PaymentManagement /></TabsContent>
           <TabsContent value="vendors"><VendorApprovals /></TabsContent>
           <TabsContent value="users"><UserManagement /></TabsContent>
           <TabsContent value="categories"><CategoryManagement /></TabsContent>
