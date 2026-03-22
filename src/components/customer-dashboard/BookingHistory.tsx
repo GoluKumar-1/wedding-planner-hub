@@ -17,9 +17,17 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Calendar, MapPin, Users, Package, Clock, XCircle, Star } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
+import { Calendar, MapPin, Users, Package, Clock, XCircle, Star, CreditCard } from 'lucide-react';
 import { format } from 'date-fns';
 import { ReviewForm } from '@/components/reviews/ReviewForm';
+import { PaymentStep } from '@/components/booking/PaymentStep';
 
 interface Booking {
   id: string;
@@ -32,6 +40,7 @@ interface Booking {
   payment_status: string | null;
   special_requests: string | null;
   created_at: string;
+  vendor_id: string;
   vendor: {
     id: string;
     business_name: string;
@@ -57,11 +66,11 @@ export function BookingHistory() {
   const queryClient = useQueryClient();
   const [cancelBookingId, setCancelBookingId] = useState<string | null>(null);
   const [reviewTarget, setReviewTarget] = useState<ReviewTarget | null>(null);
+  const [paymentBooking, setPaymentBooking] = useState<Booking | null>(null);
 
   const { data: bookings, isLoading } = useQuery({
     queryKey: ['customer-bookings', user?.id],
     queryFn: async () => {
-      // Fetch bookings
       const { data: bookingsData, error } = await supabase
         .from('bookings')
         .select(`
@@ -74,7 +83,6 @@ export function BookingHistory() {
 
       if (error) throw error;
 
-      // Fetch existing reviews for these bookings
       const bookingIds = bookingsData.map((b) => b.id);
       const { data: reviewsData } = await supabase
         .from('reviews')
@@ -98,30 +106,22 @@ export function BookingHistory() {
         .update({ status: 'cancelled' })
         .eq('id', bookingId)
         .eq('customer_id', user?.id);
-
       if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['customer-bookings'] });
-      toast({
-        title: 'Booking Cancelled',
-        description: 'Your booking has been cancelled successfully.',
-      });
+      toast({ title: 'Booking Cancelled', description: 'Your booking has been cancelled successfully.' });
       setCancelBookingId(null);
     },
     onError: () => {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Failed to cancel booking. Please try again.',
-      });
+      toast({ variant: 'destructive', title: 'Error', description: 'Failed to cancel booking. Please try again.' });
     },
   });
 
   const getStatusBadge = (status: string | null) => {
     const statusConfig: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; label: string }> = {
-      pending: { variant: 'secondary', label: 'Pending' },
-      confirmed: { variant: 'default', label: 'Confirmed' },
+      pending: { variant: 'secondary', label: 'Pending Confirmation' },
+      confirmed: { variant: 'default', label: 'Confirmed - Pay Now' },
       completed: { variant: 'outline', label: 'Completed' },
       cancelled: { variant: 'destructive', label: 'Cancelled' },
     };
@@ -144,13 +144,8 @@ export function BookingHistory() {
       <div className="space-y-4">
         {[1, 2, 3].map((i) => (
           <Card key={i}>
-            <CardHeader>
-              <Skeleton className="h-6 w-48" />
-              <Skeleton className="h-4 w-32" />
-            </CardHeader>
-            <CardContent>
-              <Skeleton className="h-20 w-full" />
-            </CardContent>
+            <CardHeader><Skeleton className="h-6 w-48" /><Skeleton className="h-4 w-32" /></CardHeader>
+            <CardContent><Skeleton className="h-20 w-full" /></CardContent>
           </Card>
         ))}
       </div>
@@ -166,9 +161,7 @@ export function BookingHistory() {
           <p className="text-muted-foreground text-center max-w-md">
             You haven't made any bookings yet. Browse our vendors to find the perfect service for your event.
           </p>
-          <Button className="mt-4" asChild>
-            <a href="/vendors">Browse Vendors</a>
-          </Button>
+          <Button className="mt-4" asChild><a href="/vendors">Browse Vendors</a></Button>
         </CardContent>
       </Card>
     );
@@ -179,9 +172,7 @@ export function BookingHistory() {
       <Card>
         <CardHeader>
           <CardTitle>Booking History</CardTitle>
-          <CardDescription>
-            View and manage all your bookings
-          </CardDescription>
+          <CardDescription>View and manage all your bookings</CardDescription>
         </CardHeader>
       </Card>
 
@@ -254,6 +245,18 @@ export function BookingHistory() {
                     <a href={`/vendor/${booking.vendor.slug}`}>View Vendor</a>
                   </Button>
                 )}
+                
+                {/* Pay Now button - shows when vendor confirmed and payment is unpaid */}
+                {booking.status === 'confirmed' && booking.payment_status === 'unpaid' && (
+                  <Button
+                    size="sm"
+                    onClick={() => setPaymentBooking(booking)}
+                  >
+                    <CreditCard className="h-4 w-4 mr-1" />
+                    Pay Now
+                  </Button>
+                )}
+
                 {booking.status === 'completed' && booking.vendor && !booking.has_review && (
                   <Button
                     variant="secondary"
@@ -289,6 +292,33 @@ export function BookingHistory() {
           </CardContent>
         </Card>
       ))}
+
+      {/* Payment Dialog */}
+      <Dialog open={!!paymentBooking} onOpenChange={() => setPaymentBooking(null)}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Complete Payment</DialogTitle>
+            <DialogDescription>
+              Your booking with {paymentBooking?.vendor?.business_name} has been confirmed. Please complete the payment.
+            </DialogDescription>
+          </DialogHeader>
+          {paymentBooking && user && (
+            <PaymentStep
+              bookingId={paymentBooking.id}
+              serviceAmount={paymentBooking.total_amount || 0}
+              customerId={user.id}
+              vendorId={paymentBooking.vendor_id}
+              vendorName={paymentBooking.vendor?.business_name || 'Vendor'}
+              onSuccess={() => {
+                setPaymentBooking(null);
+                queryClient.invalidateQueries({ queryKey: ['customer-bookings'] });
+                toast({ title: 'Payment Successful!', description: 'Your booking is confirmed and paid.' });
+              }}
+              onCancel={() => setPaymentBooking(null)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       <AlertDialog open={!!cancelBookingId} onOpenChange={() => setCancelBookingId(null)}>
         <AlertDialogContent>
