@@ -103,6 +103,15 @@ export function BookingManagement({ vendorId }: BookingManagementProps) {
           type: 'payment',
           booking_id: selectedBooking.id,
         });
+
+        // Send email notification
+        try {
+          await supabase.functions.invoke('send-notification', {
+            body: { type: 'booking_confirmed', booking_id: selectedBooking.id },
+          });
+        } catch (e) {
+          console.error('Email notification failed:', e);
+        }
       } else if (actionType === 'cancel') {
         await supabase.from('notifications').insert({
           user_id: selectedBooking.customer_id,

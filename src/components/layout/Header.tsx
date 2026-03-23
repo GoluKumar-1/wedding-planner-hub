@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Menu, X, Heart, User, LogOut, LayoutDashboard, Shield, MessageCircle, Wallet, ListChecks, Users, Sparkles } from 'lucide-react';
+import { NotificationBell } from '@/components/layout/NotificationBell';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -98,6 +99,7 @@ export function Header() {
         <div className="hidden md:flex items-center gap-4">
           {user ? (
             <>
+              <NotificationBell />
               <Button variant="ghost" size="icon" asChild>
                 <Link to="/messages">
                   <MessageCircle className="h-5 w-5" />
