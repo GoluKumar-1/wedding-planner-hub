@@ -99,6 +99,7 @@ export function Header() {
         <div className="hidden md:flex items-center gap-4">
           {user ? (
             <>
+              <NotificationBell />
               <Button variant="ghost" size="icon" asChild>
                 <Link to="/messages">
                   <MessageCircle className="h-5 w-5" />
