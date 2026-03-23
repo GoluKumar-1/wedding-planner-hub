@@ -13,6 +13,7 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
+    // Step 1: Generate theme suggestions
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -56,9 +57,10 @@ Provide 4 unique wedding theme suggestions with details.`
                       decoration_ideas: { type: "array", items: { type: "string" } },
                       outfit_suggestions: { type: "string" },
                       estimated_budget: { type: "string" },
-                      best_season: { type: "string" }
+                      best_season: { type: "string" },
+                      image_prompt: { type: "string", description: "A vivid, detailed prompt to generate a beautiful wedding theme image. Describe the venue, decorations, lighting, colors, and atmosphere." }
                     },
-                    required: ["name", "description", "color_palette", "decoration_ideas", "outfit_suggestions", "estimated_budget", "best_season"],
+                    required: ["name", "description", "color_palette", "decoration_ideas", "outfit_suggestions", "estimated_budget", "best_season", "image_prompt"],
                     additionalProperties: false
                   }
                 }
@@ -81,7 +83,7 @@ Provide 4 unique wedding theme suggestions with details.`
 
     const aiResult = await response.json();
     const toolCall = aiResult.choices?.[0]?.message?.tool_calls?.[0];
-    let result = { themes: [] };
+    let result = { themes: [] as any[] };
 
     if (toolCall?.function?.arguments) {
       try {
@@ -89,7 +91,41 @@ Provide 4 unique wedding theme suggestions with details.`
       } catch { /* use default */ }
     }
 
-    return new Response(JSON.stringify(result), {
+    // Step 2: Generate images for each theme in parallel
+    const themesWithImages = await Promise.all(
+      result.themes.map(async (theme: any) => {
+        try {
+          const imgResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${LOVABLE_API_KEY}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              model: "google/gemini-3.1-flash-image-preview",
+              messages: [
+                {
+                  role: "user",
+                  content: `Generate a beautiful, photorealistic wedding venue image for: ${theme.image_prompt}. Indian wedding style, luxurious, vibrant colors, professional photography quality.`
+                }
+              ],
+              modalities: ["image", "text"]
+            }),
+          });
+
+          if (imgResponse.ok) {
+            const imgData = await imgResponse.json();
+            const imageUrl = imgData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+            return { ...theme, image_url: imageUrl || null };
+          }
+        } catch (e) {
+          console.error("Image generation error for", theme.name, e);
+        }
+        return { ...theme, image_url: null };
+      })
+    );
+
+    return new Response(JSON.stringify({ themes: themesWithImages }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {

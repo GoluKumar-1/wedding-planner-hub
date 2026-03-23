@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Sparkles, Palette, Flower2, Shirt } from 'lucide-react';
+import { Loader2, Sparkles, Palette, Flower2, Shirt, ImageIcon } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
@@ -18,6 +18,7 @@ interface Theme {
   outfit_suggestions: string;
   estimated_budget: string;
   best_season: string;
+  image_url?: string | null;
 }
 
 export default function WeddingThemes() {
@@ -55,7 +56,7 @@ export default function WeddingThemes() {
               <Sparkles className="h-8 w-8" /> AI Wedding Theme Suggestions
             </h1>
             <p className="text-primary-foreground/80 mt-2 max-w-xl">
-              Let AI inspire you with unique wedding themes, color palettes, and decoration ideas
+              Let AI inspire you with unique wedding themes, color palettes, decoration ideas, and AI-generated theme images
             </p>
           </div>
         </div>
@@ -119,7 +120,7 @@ export default function WeddingThemes() {
               </div>
               <Button onClick={generateThemes} disabled={loading} className="mt-6 gap-2">
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                Generate Theme Suggestions
+                {loading ? 'Generating themes & images...' : 'Generate Theme Ideas with AI Images'}
               </Button>
             </CardContent>
           </Card>
@@ -129,14 +130,37 @@ export default function WeddingThemes() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {themes.map((theme, i) => (
                 <Card key={i} className="overflow-hidden hover:shadow-lg transition-shadow">
-                  <CardHeader className="bg-gradient-to-br from-primary/5 to-accent/5">
+                  {/* AI Generated Image */}
+                  {theme.image_url ? (
+                    <div className="relative w-full aspect-video overflow-hidden">
+                      <img
+                        src={theme.image_url}
+                        alt={`${theme.name} wedding theme`}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute top-2 right-2">
+                        <Badge className="bg-primary/90 text-primary-foreground text-xs gap-1">
+                          <ImageIcon className="h-3 w-3" /> AI Generated
+                        </Badge>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="w-full aspect-video bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center">
+                      <div className="text-center text-muted-foreground">
+                        <ImageIcon className="h-10 w-10 mx-auto mb-2 opacity-40" />
+                        <p className="text-xs">Image not available</p>
+                      </div>
+                    </div>
+                  )}
+
+                  <CardHeader className="pb-2">
                     <CardTitle className="flex items-center gap-2">
                       <Palette className="h-5 w-5 text-primary" />
                       {theme.name}
                     </CardTitle>
                     <CardDescription>{theme.description}</CardDescription>
                   </CardHeader>
-                  <CardContent className="space-y-4 pt-4">
+                  <CardContent className="space-y-4 pt-0">
                     {/* Color Palette */}
                     <div>
                       <h4 className="text-sm font-medium mb-2 flex items-center gap-1">
