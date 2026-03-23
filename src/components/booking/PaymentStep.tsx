@@ -161,7 +161,15 @@ export function PaymentStep({
       const rzp = new window.Razorpay(options);
       rzp.open();
     } catch (err: any) {
-      toast({ variant: 'destructive', title: 'Payment Error', description: err.message });
+        toast({ variant: 'destructive', title: 'Payment Error', description: err.message });
+        // Insert failure notification
+        await supabase.from('notifications').insert({
+          user_id: customerId,
+          title: 'Payment Failed',
+          message: `Payment failed: ${err.message}. Please try again.`,
+          type: 'payment',
+          booking_id: bookingId,
+        });
     } finally {
       setProcessing(false);
     }
