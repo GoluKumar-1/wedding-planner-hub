@@ -89,6 +89,23 @@ export function PaymentStep({
           },
         });
         if (error) throw error;
+        // COD notifications
+        await supabase.from('notifications').insert([
+          {
+            user_id: customerId,
+            title: 'Booking Confirmed (COD)',
+            message: `Your booking with ${vendorName} is confirmed. Payment of ₹${serviceAmount.toLocaleString()} will be collected on the event day.`,
+            type: 'payment',
+            booking_id: bookingId,
+          },
+          {
+            user_id: vendorId,
+            title: 'New COD Booking!',
+            message: `A customer has booked your service with Cash on Delivery. Payment will be collected on the event day.`,
+            type: 'payment',
+            booking_id: bookingId,
+          },
+        ]);
         toast({ title: 'Booking Confirmed!', description: 'Cash on delivery selected. Pay on the event day.' });
         onSuccess();
         return;
