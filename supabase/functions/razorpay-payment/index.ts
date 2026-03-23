@@ -38,7 +38,7 @@ serve(async (req) => {
         body: JSON.stringify({
           amount: Math.round(amount * 100), // paise
           currency: "INR",
-          receipt: `booking_${bookingId}`,
+          receipt: `bk_${bookingId.substring(0, 36)}`,
           notes: { bookingId, customerId, vendorId, paymentType },
         }),
       });
