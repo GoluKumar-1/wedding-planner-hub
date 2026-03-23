@@ -245,6 +245,9 @@ export function ProfileSettings() {
         </CardContent>
       </Card>
 
+      {/* Bank Details for Refund */}
+      <CustomerBankDetails />
+
       {/* Account Stats */}
        <Card className="hover-lift">
         <CardHeader>
