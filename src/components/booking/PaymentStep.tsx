@@ -89,6 +89,23 @@ export function PaymentStep({
           },
         });
         if (error) throw error;
+        // COD notifications
+        await supabase.from('notifications').insert([
+          {
+            user_id: customerId,
+            title: 'Booking Confirmed (COD)',
+            message: `Your booking with ${vendorName} is confirmed. Payment of ₹${serviceAmount.toLocaleString()} will be collected on the event day.`,
+            type: 'payment',
+            booking_id: bookingId,
+          },
+          {
+            user_id: vendorId,
+            title: 'New COD Booking!',
+            message: `A customer has booked your service with Cash on Delivery. Payment will be collected on the event day.`,
+            type: 'payment',
+            booking_id: bookingId,
+          },
+        ]);
         toast({ title: 'Booking Confirmed!', description: 'Cash on delivery selected. Pay on the event day.' });
         onSuccess();
         return;
@@ -119,10 +136,35 @@ export function PaymentStep({
               paymentType, paymentMethod: 'razorpay',
             },
           });
-          if (error) {
+        if (error) {
             toast({ variant: 'destructive', title: 'Verification failed' });
+            // Insert failure notification
+            await supabase.from('notifications').insert({
+              user_id: customerId,
+              title: 'Payment Failed',
+              message: `Your payment of ${fmt(fees.payNow)} for booking with ${vendorName} could not be verified. Please try again.`,
+              type: 'payment',
+              booking_id: bookingId,
+            });
           } else {
             toast({ title: 'Payment Successful!', description: 'Your booking is confirmed.' });
+            // Insert success notifications for customer and vendor
+            await supabase.from('notifications').insert([
+              {
+                user_id: customerId,
+                title: 'Payment Successful!',
+                message: `Your payment of ${fmt(fees.payNow)} for booking with ${vendorName} was successful. Your booking is confirmed!`,
+                type: 'payment',
+                booking_id: bookingId,
+              },
+              {
+                user_id: vendorId,
+                title: 'Payment Received!',
+                message: `A customer has completed payment of ${fmt(fees.payNow)} for a booking. The funds will be released after event completion.`,
+                type: 'payment',
+                booking_id: bookingId,
+              },
+            ]);
             onSuccess();
           }
         },
@@ -136,7 +178,15 @@ export function PaymentStep({
       const rzp = new window.Razorpay(options);
       rzp.open();
     } catch (err: any) {
-      toast({ variant: 'destructive', title: 'Payment Error', description: err.message });
+        toast({ variant: 'destructive', title: 'Payment Error', description: err.message });
+        // Insert failure notification
+        await supabase.from('notifications').insert({
+          user_id: customerId,
+          title: 'Payment Failed',
+          message: `Payment failed: ${err.message}. Please try again.`,
+          type: 'payment',
+          booking_id: bookingId,
+        });
     } finally {
       setProcessing(false);
     }
