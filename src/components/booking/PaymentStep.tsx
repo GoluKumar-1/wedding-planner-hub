@@ -119,10 +119,35 @@ export function PaymentStep({
               paymentType, paymentMethod: 'razorpay',
             },
           });
-          if (error) {
+        if (error) {
             toast({ variant: 'destructive', title: 'Verification failed' });
+            // Insert failure notification
+            await supabase.from('notifications').insert({
+              user_id: customerId,
+              title: 'Payment Failed',
+              message: `Your payment of ${fmt(fees.payNow)} for booking with ${vendorName} could not be verified. Please try again.`,
+              type: 'payment',
+              booking_id: bookingId,
+            });
           } else {
             toast({ title: 'Payment Successful!', description: 'Your booking is confirmed.' });
+            // Insert success notifications for customer and vendor
+            await supabase.from('notifications').insert([
+              {
+                user_id: customerId,
+                title: 'Payment Successful!',
+                message: `Your payment of ${fmt(fees.payNow)} for booking with ${vendorName} was successful. Your booking is confirmed!`,
+                type: 'payment',
+                booking_id: bookingId,
+              },
+              {
+                user_id: vendorId,
+                title: 'Payment Received!',
+                message: `A customer has completed payment of ${fmt(fees.payNow)} for a booking. The funds will be released after event completion.`,
+                type: 'payment',
+                booking_id: bookingId,
+              },
+            ]);
             onSuccess();
           }
         },
