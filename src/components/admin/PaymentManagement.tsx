@@ -134,12 +134,18 @@ export function PaymentManagement() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Date</TableHead>
+                     <TableHead>Date</TableHead>
                     <TableHead>Customer</TableHead>
                     <TableHead>Vendor</TableHead>
+                    <TableHead>Event</TableHead>
                     <TableHead>Amount</TableHead>
+                    <TableHead>Platform Fee</TableHead>
+                    <TableHead>GST</TableHead>
+                    <TableHead>Vendor Share</TableHead>
                     <TableHead>Admin Earn</TableHead>
                     <TableHead>Method</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Razorpay ID</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
