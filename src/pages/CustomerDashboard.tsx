@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
- import { Calendar, Heart, User, Loader2, PenLine, Wallet, ListChecks } from 'lucide-react';
+import { Calendar, Heart, User, Loader2, PenLine, Wallet } from 'lucide-react';
 import { BookingHistory } from '@/components/customer-dashboard/BookingHistory';
 import { WishlistManagement } from '@/components/customer-dashboard/WishlistManagement';
 import { ProfileSettings } from '@/components/customer-dashboard/ProfileSettings';
- import { BlogSubmitForm } from '@/components/blog/BlogSubmitForm';
+import { BlogSubmitForm } from '@/components/blog/BlogSubmitForm';
+import { PaymentDashboard } from '@/components/customer-dashboard/PaymentDashboard';
 
 export default function CustomerDashboard() {
   const { user, loading, userRole } = useAuth();
