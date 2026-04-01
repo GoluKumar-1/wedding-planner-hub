@@ -18,6 +18,7 @@ interface Vendor {
   slug: string;
   description: string | null;
   cover_image_url: string | null;
+  logo_url: string | null;
   rating: number;
   review_count: number;
   min_price: number | null;
