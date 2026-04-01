@@ -13,6 +13,7 @@ interface Vendor {
   slug: string;
   description: string | null;
   cover_image_url: string | null;
+  logo_url: string | null;
   rating: number;
   review_count: number;
   min_price: number | null;
@@ -36,7 +37,7 @@ export function FeaturedVendors() {
     const { data, error } = await supabase
       .from('vendors')
       .select(`
-        id, business_name, slug, description, cover_image_url,
+        id, business_name, slug, description, cover_image_url, logo_url,
         rating, review_count, min_price, max_price, is_verified,
         category:categories(name, slug),
         city:cities(name)
@@ -60,6 +61,7 @@ export function FeaturedVendors() {
 
   const getVendorImage = (vendor: Vendor) => {
     if (vendor.cover_image_url) return vendor.cover_image_url;
+    if (vendor.logo_url) return vendor.logo_url;
     const images = [
       'https://images.unsplash.com/photo-1519741497674-611481863552?w=600',
       'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=600',

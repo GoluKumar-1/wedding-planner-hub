@@ -18,6 +18,7 @@ interface Vendor {
   slug: string;
   description: string | null;
   cover_image_url: string | null;
+  logo_url: string | null;
   rating: number;
   review_count: number;
   min_price: number | null;
@@ -78,7 +79,7 @@ export default function Vendors() {
     let query = supabase
       .from('vendors')
       .select(`
-        id, business_name, slug, description, cover_image_url,
+        id, business_name, slug, description, cover_image_url, logo_url,
         rating, review_count, min_price, max_price, is_verified,
         category:categories(name, slug),
         city:cities(name)
@@ -338,7 +339,7 @@ export default function Vendors() {
                      <Card className={`group overflow-hidden card-hover hover-lift animate-slide-up ${viewMode === 'list' ? 'flex' : ''} stagger-${(index % 6) + 1}`}>
                       <div className={`relative overflow-hidden ${viewMode === 'list' ? 'w-48 shrink-0' : 'h-48'}`}>
                         <img
-                          src={vendor.cover_image_url || 'https://images.unsplash.com/photo-1519741497674-611481863552?w=600'}
+                          src={vendor.cover_image_url || vendor.logo_url || 'https://images.unsplash.com/photo-1519741497674-611481863552?w=600'}
                           alt={vendor.business_name}
                           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                         />

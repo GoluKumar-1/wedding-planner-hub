@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
- import { Calendar, Heart, User, Loader2, PenLine, Wallet, ListChecks } from 'lucide-react';
+import { Calendar, Heart, User, Loader2, PenLine, Wallet } from 'lucide-react';
 import { BookingHistory } from '@/components/customer-dashboard/BookingHistory';
 import { WishlistManagement } from '@/components/customer-dashboard/WishlistManagement';
 import { ProfileSettings } from '@/components/customer-dashboard/ProfileSettings';
- import { BlogSubmitForm } from '@/components/blog/BlogSubmitForm';
+import { BlogSubmitForm } from '@/components/blog/BlogSubmitForm';
+import { PaymentDashboard } from '@/components/customer-dashboard/PaymentDashboard';
 
 export default function CustomerDashboard() {
   const { user, loading, userRole } = useAuth();
@@ -45,11 +46,14 @@ export default function CustomerDashboard() {
         {/* Dashboard Content */}
         <div className="container mx-auto px-4 py-8">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-             <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:inline-grid">
-              {/* Planning tools linked externally */}
+             <TabsList className="grid w-full grid-cols-5 lg:w-auto lg:inline-grid">
               <TabsTrigger value="bookings" className="flex items-center gap-2">
                 <Calendar className="h-4 w-4" />
                 <span className="hidden sm:inline">Bookings</span>
+              </TabsTrigger>
+              <TabsTrigger value="payments" className="flex items-center gap-2">
+                <Wallet className="h-4 w-4" />
+                <span className="hidden sm:inline">Payments</span>
               </TabsTrigger>
               <TabsTrigger value="wishlist" className="flex items-center gap-2">
                 <Heart className="h-4 w-4" />
@@ -59,14 +63,18 @@ export default function CustomerDashboard() {
                 <User className="h-4 w-4" />
                 <span className="hidden sm:inline">Profile</span>
               </TabsTrigger>
-               <TabsTrigger value="blog" className="flex items-center gap-2">
-                 <PenLine className="h-4 w-4" />
-                 <span className="hidden sm:inline">Write Blog</span>
-               </TabsTrigger>
+              <TabsTrigger value="blog" className="flex items-center gap-2">
+                <PenLine className="h-4 w-4" />
+                <span className="hidden sm:inline">Write Blog</span>
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="bookings">
               <BookingHistory />
+            </TabsContent>
+
+            <TabsContent value="payments">
+              <PaymentDashboard />
             </TabsContent>
 
             <TabsContent value="wishlist">
