@@ -78,7 +78,7 @@ export default function Vendors() {
     let query = supabase
       .from('vendors')
       .select(`
-        id, business_name, slug, description, cover_image_url,
+        id, business_name, slug, description, cover_image_url, logo_url,
         rating, review_count, min_price, max_price, is_verified,
         category:categories(name, slug),
         city:cities(name)
