@@ -73,6 +73,10 @@ export default function CustomerDashboard() {
               <BookingHistory />
             </TabsContent>
 
+            <TabsContent value="payments">
+              <PaymentDashboard />
+            </TabsContent>
+
             <TabsContent value="wishlist">
               <WishlistManagement />
             </TabsContent>

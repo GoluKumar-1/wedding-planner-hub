@@ -61,6 +61,7 @@ export function FeaturedVendors() {
 
   const getVendorImage = (vendor: Vendor) => {
     if (vendor.cover_image_url) return vendor.cover_image_url;
+    if (vendor.logo_url) return vendor.logo_url;
     const images = [
       'https://images.unsplash.com/photo-1519741497674-611481863552?w=600',
       'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=600',

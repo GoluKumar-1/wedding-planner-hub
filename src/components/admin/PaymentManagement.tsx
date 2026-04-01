@@ -156,11 +156,17 @@ export function PaymentManagement() {
                       <TableCell>{new Date(t.created_at).toLocaleDateString('en-IN')}</TableCell>
                       <TableCell>{getCustomerName(t.customer_id)}</TableCell>
                       <TableCell>{(t.vendor as any)?.business_name || 'N/A'}</TableCell>
+                      <TableCell className="text-xs">{(t.booking as any)?.event_type || '-'}<br/>{(t.booking as any)?.event_date ? new Date((t.booking as any).event_date).toLocaleDateString('en-IN') : ''}</TableCell>
                       <TableCell className="font-medium">{fmt(t.amount)}</TableCell>
+                      <TableCell className="text-muted-foreground">{fmt(t.platform_fee)}</TableCell>
+                      <TableCell className="text-muted-foreground">{fmt(t.gst_fee)}</TableCell>
+                      <TableCell className="text-blue-600">{fmt(t.net_vendor_amount)}</TableCell>
                       <TableCell className="text-green-600 font-medium">{fmt(t.admin_earnings)}</TableCell>
                       <TableCell>
                         <Badge variant="outline" className="capitalize">{t.payment_method}</Badge>
                       </TableCell>
+                      <TableCell className="capitalize text-xs">{t.payment_type}</TableCell>
+                      <TableCell className="text-xs font-mono">{t.razorpay_payment_id || '-'}</TableCell>
                       <TableCell>
                         <Badge variant={t.status === 'completed' ? 'default' : t.status === 'refunded' ? 'destructive' : 'secondary'} className="capitalize">
                           {t.status}
