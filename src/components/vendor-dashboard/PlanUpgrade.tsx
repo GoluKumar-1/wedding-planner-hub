@@ -372,23 +372,27 @@ export function PlanUpgrade({ vendorId }: PlanUpgradeProps) {
                 </tr>
               </thead>
               <tbody>
-                {[
-                  { label: 'Gallery Images', key: 'galleryImages', format: (v: number) => v === 999 ? '∞' : v },
-                  { label: 'Packages', key: 'packages', format: (v: number) => v === 999 ? '∞' : v },
-                  { label: 'Featured Badge', key: 'featuredBadge', format: (v: boolean) => v ? '✓' : '—' },
-                  { label: 'Priority Search', key: 'prioritySearch', format: (v: boolean) => v ? '✓' : '—' },
-                  { label: 'Analytics', key: 'analytics', format: (v: boolean) => v ? '✓' : '—' },
-                  { label: 'Social Promotion', key: 'socialPromo', format: (v: boolean) => v ? '✓' : '—' },
-                  { label: 'Dedicated Manager', key: 'dedicatedManager', format: (v: boolean) => v ? '✓' : '—' },
-                  { label: 'Homepage Feature', key: 'homepageFeature', format: (v: boolean) => v ? '✓' : '—' },
-                ].map(row => (
+                {([
+                  { label: 'Gallery Images', key: 'galleryImages' as const },
+                  { label: 'Packages', key: 'packages' as const },
+                  { label: 'Featured Badge', key: 'featuredBadge' as const },
+                  { label: 'Priority Search', key: 'prioritySearch' as const },
+                  { label: 'Analytics', key: 'analytics' as const },
+                  { label: 'Social Promotion', key: 'socialPromo' as const },
+                  { label: 'Dedicated Manager', key: 'dedicatedManager' as const },
+                  { label: 'Homepage Feature', key: 'homepageFeature' as const },
+                ] as const).map(row => (
                   <tr key={row.key} className="border-b last:border-0">
                     <td className="py-3 pr-4 text-muted-foreground">{row.label}</td>
-                    {PLANS.map(p => (
-                      <td key={p.id} className={`text-center py-3 px-2 ${p.id === currentPlan ? 'font-semibold text-primary' : ''}`}>
-                        {row.format((p.limits as any)[row.key])}
-                      </td>
-                    ))}
+                    {PLANS.map(p => {
+                      const val = p.limits[row.key];
+                      const display = typeof val === 'number' ? (val === 999 ? '∞' : String(val)) : (val ? '✓' : '—');
+                      return (
+                        <td key={p.id} className={`text-center py-3 px-2 ${p.id === currentPlan ? 'font-semibold text-primary' : ''}`}>
+                          {display}
+                        </td>
+                      );
+                    })}
                   </tr>
                 ))}
               </tbody>
