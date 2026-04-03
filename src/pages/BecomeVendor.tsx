@@ -460,6 +460,77 @@ export default function BecomeVendor() {
                           )}
                         />
                       </div>
+
+                      {/* Image Uploads */}
+                      <div className="space-y-4 pt-2">
+                        <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wide">Business Images</h4>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {/* Logo Upload */}
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium">Business Logo</label>
+                            <div
+                              className="border-2 border-dashed border-muted-foreground/30 rounded-lg p-4 text-center cursor-pointer hover:border-primary/50 transition-colors"
+                              onClick={() => logoRef.current?.click()}
+                            >
+                              {logoPreview ? (
+                                <img src={logoPreview} alt="Logo preview" className="w-20 h-20 object-cover rounded-lg mx-auto" />
+                              ) : (
+                                <div className="py-2">
+                                  <Building2 className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
+                                  <p className="text-sm text-muted-foreground">Click to upload logo</p>
+                                  <p className="text-xs text-muted-foreground">400x400px recommended</p>
+                                </div>
+                              )}
+                            </div>
+                            <input
+                              type="file"
+                              ref={logoRef}
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) {
+                                  setLogoFile(file);
+                                  setLogoPreview(URL.createObjectURL(file));
+                                }
+                              }}
+                            />
+                          </div>
+
+                          {/* Cover Image Upload */}
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium">Cover Image</label>
+                            <div
+                              className="border-2 border-dashed border-muted-foreground/30 rounded-lg p-4 text-center cursor-pointer hover:border-primary/50 transition-colors"
+                              onClick={() => coverRef.current?.click()}
+                            >
+                              {coverPreview ? (
+                                <img src={coverPreview} alt="Cover preview" className="w-full h-20 object-cover rounded-lg" />
+                              ) : (
+                                <div className="py-2">
+                                  <Camera className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
+                                  <p className="text-sm text-muted-foreground">Click to upload cover</p>
+                                  <p className="text-xs text-muted-foreground">1200x600px recommended</p>
+                                </div>
+                              )}
+                            </div>
+                            <input
+                              type="file"
+                              ref={coverRef}
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) {
+                                  setCoverFile(file);
+                                  setCoverPreview(URL.createObjectURL(file));
+                                }
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   )}
 
