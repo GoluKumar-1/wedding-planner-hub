@@ -12,7 +12,9 @@ import {
   CalendarDays,
   Wallet,
   PenLine,
-  TrendingUp
+  TrendingUp,
+  Crown,
+  Camera
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -26,6 +28,8 @@ import { AvailabilityCalendar } from '@/components/vendor-dashboard/Availability
 import { BlogSubmitForm } from '@/components/blog/BlogSubmitForm';
 import { EarningsOverview } from '@/components/vendor-dashboard/EarningsOverview';
 import { VendorWallet } from '@/components/vendor-dashboard/VendorWallet';
+import { PlanUpgrade } from '@/components/vendor-dashboard/PlanUpgrade';
+import { VendorImageUpload } from '@/components/vendor-dashboard/VendorImageUpload';
 import { cn } from '@/lib/utils';
 
 interface Vendor {
@@ -33,15 +37,19 @@ interface Vendor {
   business_name: string;
   is_approved: boolean;
   is_active: boolean;
+  logo_url: string | null;
+  cover_image_url: string | null;
 }
 
 const menuItems = [
   { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'upgrade', label: 'Upgrade Plan', icon: Crown },
   { id: 'earnings', label: 'Earnings', icon: TrendingUp },
   { id: 'wallet', label: 'Wallet', icon: Wallet },
   { id: 'bookings', label: 'Bookings', icon: Calendar },
   { id: 'availability', label: 'Availability', icon: CalendarDays },
   { id: 'gallery', label: 'Gallery', icon: Images },
+  { id: 'images', label: 'Brand Images', icon: Camera },
   { id: 'packages', label: 'Packages', icon: Package },
   { id: 'blog', label: 'Write Blog', icon: PenLine },
   { id: 'settings', label: 'Settings', icon: Settings },
@@ -76,7 +84,7 @@ export default function VendorDashboard() {
 
     const { data, error } = await supabase
       .from('vendors')
-      .select('id, business_name, is_approved, is_active')
+      .select('id, business_name, is_approved, is_active, logo_url, cover_image_url')
       .eq('user_id', user.id)
       .maybeSingle();
 
@@ -84,7 +92,7 @@ export default function VendorDashboard() {
       console.error('Error fetching vendor:', error);
     }
 
-    setVendor(data);
+    setVendor(data as Vendor | null);
     setLoading(false);
   };
 
@@ -116,6 +124,8 @@ export default function VendorDashboard() {
     switch (activeTab) {
       case 'overview':
         return <DashboardOverview vendorId={vendor.id} />;
+      case 'upgrade':
+        return <PlanUpgrade vendorId={vendor.id} />;
       case 'earnings':
         return <EarningsOverview vendorId={vendor.id} />;
       case 'wallet':
@@ -126,6 +136,8 @@ export default function VendorDashboard() {
         return <AvailabilityCalendar vendorId={vendor.id} />;
       case 'gallery':
         return <GalleryManagement vendorId={vendor.id} />;
+      case 'images':
+        return <VendorImageUpload vendorId={vendor.id} currentLogo={vendor.logo_url} currentCover={vendor.cover_image_url} onUpdate={fetchVendorProfile} />;
       case 'packages':
         return <PackageManagement vendorId={vendor.id} />;
       case 'settings':

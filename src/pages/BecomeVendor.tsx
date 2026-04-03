@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Building2, Mail, Phone, MapPin, Globe, FileText, ArrowRight, ArrowLeft, Check } from 'lucide-react';
+import { Building2, Mail, Phone, MapPin, Globe, FileText, ArrowRight, ArrowLeft, Check, Upload, Camera } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -47,6 +47,12 @@ export default function BecomeVendor() {
   const [isLoading, setIsLoading] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [cities, setCities] = useState<City[]>([]);
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoPreview, setLogoPreview] = useState<string>('');
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string>('');
+  const logoRef = useRef<HTMLInputElement>(null);
+  const coverRef = useRef<HTMLInputElement>(null);
   const { user, userRole } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -118,6 +124,30 @@ export default function BecomeVendor() {
     setIsLoading(true);
 
     try {
+      // Upload images if provided
+      let logoUrl: string | null = null;
+      let coverUrl: string | null = null;
+
+      if (logoFile) {
+        const fileExt = logoFile.name.split('.').pop();
+        const fileName = `${user.id}/logo-${Date.now()}.${fileExt}`;
+        const { error: uploadError } = await supabase.storage.from('vendor-gallery').upload(fileName, logoFile);
+        if (!uploadError) {
+          const { data: { publicUrl } } = supabase.storage.from('vendor-gallery').getPublicUrl(fileName);
+          logoUrl = publicUrl;
+        }
+      }
+
+      if (coverFile) {
+        const fileExt = coverFile.name.split('.').pop();
+        const fileName = `${user.id}/cover-${Date.now()}.${fileExt}`;
+        const { error: uploadError } = await supabase.storage.from('vendor-gallery').upload(fileName, coverFile);
+        if (!uploadError) {
+          const { data: { publicUrl } } = supabase.storage.from('vendor-gallery').getPublicUrl(fileName);
+          coverUrl = publicUrl;
+        }
+      }
+
       // Create vendor profile
       const { error: vendorError } = await supabase.from('vendors').insert({
         user_id: user.id,
@@ -133,6 +163,8 @@ export default function BecomeVendor() {
         min_price: parseFloat(data.minPrice),
         max_price: parseFloat(data.maxPrice),
         price_range: `₹${parseInt(data.minPrice).toLocaleString()} - ₹${parseInt(data.maxPrice).toLocaleString()}`,
+        logo_url: logoUrl,
+        cover_image_url: coverUrl,
         is_active: true,
         is_approved: false,
       });
@@ -427,6 +459,77 @@ export default function BecomeVendor() {
                             </FormItem>
                           )}
                         />
+                      </div>
+
+                      {/* Image Uploads */}
+                      <div className="space-y-4 pt-2">
+                        <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wide">Business Images</h4>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {/* Logo Upload */}
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium">Business Logo</label>
+                            <div
+                              className="border-2 border-dashed border-muted-foreground/30 rounded-lg p-4 text-center cursor-pointer hover:border-primary/50 transition-colors"
+                              onClick={() => logoRef.current?.click()}
+                            >
+                              {logoPreview ? (
+                                <img src={logoPreview} alt="Logo preview" className="w-20 h-20 object-cover rounded-lg mx-auto" />
+                              ) : (
+                                <div className="py-2">
+                                  <Building2 className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
+                                  <p className="text-sm text-muted-foreground">Click to upload logo</p>
+                                  <p className="text-xs text-muted-foreground">400x400px recommended</p>
+                                </div>
+                              )}
+                            </div>
+                            <input
+                              type="file"
+                              ref={logoRef}
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) {
+                                  setLogoFile(file);
+                                  setLogoPreview(URL.createObjectURL(file));
+                                }
+                              }}
+                            />
+                          </div>
+
+                          {/* Cover Image Upload */}
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium">Cover Image</label>
+                            <div
+                              className="border-2 border-dashed border-muted-foreground/30 rounded-lg p-4 text-center cursor-pointer hover:border-primary/50 transition-colors"
+                              onClick={() => coverRef.current?.click()}
+                            >
+                              {coverPreview ? (
+                                <img src={coverPreview} alt="Cover preview" className="w-full h-20 object-cover rounded-lg" />
+                              ) : (
+                                <div className="py-2">
+                                  <Camera className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
+                                  <p className="text-sm text-muted-foreground">Click to upload cover</p>
+                                  <p className="text-xs text-muted-foreground">1200x600px recommended</p>
+                                </div>
+                              )}
+                            </div>
+                            <input
+                              type="file"
+                              ref={coverRef}
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) {
+                                  setCoverFile(file);
+                                  setCoverPreview(URL.createObjectURL(file));
+                                }
+                              }}
+                            />
+                          </div>
+                        </div>
                       </div>
                     </div>
                   )}

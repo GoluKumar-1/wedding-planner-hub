@@ -264,6 +264,93 @@ serve(async (req) => {
       });
     }
 
+    // === SUBSCRIPTION ACTIONS ===
+
+    if (action === "create-subscription-order") {
+      const { vendorId, planId, amount } = body;
+
+      const orderRes = await fetch("https://api.razorpay.com/v1/orders", {
+        method: "POST",
+        headers: {
+          Authorization: razorpayAuth(),
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          amount: Math.round(amount * 100),
+          currency: "INR",
+          receipt: `sub_${vendorId.substring(0, 32)}`,
+          notes: { vendorId, planId, type: "subscription" },
+        }),
+      });
+
+      const order = await orderRes.json();
+      if (order.error) throw new Error(order.error.description);
+
+      return new Response(JSON.stringify({ orderId: order.id, keyId: RAZORPAY_KEY_ID, amount: order.amount }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (action === "verify-subscription") {
+      const { vendorId, planId, amount, razorpayOrderId, razorpayPaymentId, razorpaySignature } = body;
+
+      // Verify signature
+      const encoder = new TextEncoder();
+      const key = await globalThis.crypto.subtle.importKey(
+        "raw", encoder.encode(RAZORPAY_KEY_SECRET),
+        { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+      );
+      const data = encoder.encode(`${razorpayOrderId}|${razorpayPaymentId}`);
+      const sig = await globalThis.crypto.subtle.sign("HMAC", key, data);
+      const expectedSig = Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, "0")).join("");
+
+      if (expectedSig !== razorpaySignature) {
+        throw new Error("Payment verification failed");
+      }
+
+      // Calculate expiry (30 days from now)
+      const expiresAt = new Date();
+      expiresAt.setDate(expiresAt.getDate() + 30);
+
+      // Upsert subscription
+      const { data: existing } = await supabase
+        .from("vendor_subscriptions")
+        .select("id")
+        .eq("vendor_id", vendorId)
+        .maybeSingle();
+
+      if (existing) {
+        await supabase.from("vendor_subscriptions").update({
+          plan: planId,
+          status: "active",
+          razorpay_payment_id: razorpayPaymentId,
+          razorpay_order_id: razorpayOrderId,
+          amount,
+          started_at: new Date().toISOString(),
+          expires_at: expiresAt.toISOString(),
+        }).eq("vendor_id", vendorId);
+      } else {
+        await supabase.from("vendor_subscriptions").insert({
+          vendor_id: vendorId,
+          plan: planId,
+          status: "active",
+          razorpay_payment_id: razorpayPaymentId,
+          razorpay_order_id: razorpayOrderId,
+          amount,
+          started_at: new Date().toISOString(),
+          expires_at: expiresAt.toISOString(),
+        });
+      }
+
+      // Update vendor featured status based on plan
+      const isFeatured = planId === "premium" || planId === "elite";
+      await supabase.from("vendors").update({ is_featured: isFeatured }).eq("id", vendorId);
+
+      return new Response(JSON.stringify({ success: true }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     throw new Error("Invalid action");
   } catch (error) {
     return new Response(JSON.stringify({ error: error.message }), {
