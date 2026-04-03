@@ -124,6 +124,30 @@ export default function BecomeVendor() {
     setIsLoading(true);
 
     try {
+      // Upload images if provided
+      let logoUrl: string | null = null;
+      let coverUrl: string | null = null;
+
+      if (logoFile) {
+        const fileExt = logoFile.name.split('.').pop();
+        const fileName = `${user.id}/logo-${Date.now()}.${fileExt}`;
+        const { error: uploadError } = await supabase.storage.from('vendor-gallery').upload(fileName, logoFile);
+        if (!uploadError) {
+          const { data: { publicUrl } } = supabase.storage.from('vendor-gallery').getPublicUrl(fileName);
+          logoUrl = publicUrl;
+        }
+      }
+
+      if (coverFile) {
+        const fileExt = coverFile.name.split('.').pop();
+        const fileName = `${user.id}/cover-${Date.now()}.${fileExt}`;
+        const { error: uploadError } = await supabase.storage.from('vendor-gallery').upload(fileName, coverFile);
+        if (!uploadError) {
+          const { data: { publicUrl } } = supabase.storage.from('vendor-gallery').getPublicUrl(fileName);
+          coverUrl = publicUrl;
+        }
+      }
+
       // Create vendor profile
       const { error: vendorError } = await supabase.from('vendors').insert({
         user_id: user.id,
@@ -139,6 +163,8 @@ export default function BecomeVendor() {
         min_price: parseFloat(data.minPrice),
         max_price: parseFloat(data.maxPrice),
         price_range: `₹${parseInt(data.minPrice).toLocaleString()} - ₹${parseInt(data.maxPrice).toLocaleString()}`,
+        logo_url: logoUrl,
+        cover_image_url: coverUrl,
         is_active: true,
         is_approved: false,
       });
