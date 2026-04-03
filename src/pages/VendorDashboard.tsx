@@ -84,7 +84,7 @@ export default function VendorDashboard() {
 
     const { data, error } = await supabase
       .from('vendors')
-      .select('id, business_name, is_approved, is_active')
+      .select('id, business_name, is_approved, is_active, logo_url, cover_image_url')
       .eq('user_id', user.id)
       .maybeSingle();
 
@@ -92,7 +92,7 @@ export default function VendorDashboard() {
       console.error('Error fetching vendor:', error);
     }
 
-    setVendor(data);
+    setVendor(data as Vendor | null);
     setLoading(false);
   };
 
