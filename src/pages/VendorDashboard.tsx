@@ -124,6 +124,8 @@ export default function VendorDashboard() {
     switch (activeTab) {
       case 'overview':
         return <DashboardOverview vendorId={vendor.id} />;
+      case 'upgrade':
+        return <PlanUpgrade vendorId={vendor.id} />;
       case 'earnings':
         return <EarningsOverview vendorId={vendor.id} />;
       case 'wallet':
@@ -134,6 +136,8 @@ export default function VendorDashboard() {
         return <AvailabilityCalendar vendorId={vendor.id} />;
       case 'gallery':
         return <GalleryManagement vendorId={vendor.id} />;
+      case 'images':
+        return <VendorImageUpload vendorId={vendor.id} currentLogo={vendor.logo_url} currentCover={vendor.cover_image_url} onUpdate={fetchVendorProfile} />;
       case 'packages':
         return <PackageManagement vendorId={vendor.id} />;
       case 'settings':
