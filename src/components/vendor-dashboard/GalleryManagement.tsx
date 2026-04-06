@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Upload, Trash2, Image as ImageIcon, Plus } from 'lucide-react';
+import { Upload, Trash2, Image as ImageIcon, Plus, Crown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { PLANS } from './PlanUpgrade';
 
 interface GalleryManagementProps {
   vendorId: string;
@@ -26,11 +27,17 @@ export function GalleryManagement({ vendorId }: GalleryManagementProps) {
   const [uploading, setUploading] = useState(false);
   const [deleteImage, setDeleteImage] = useState<GalleryImage | null>(null);
   const [editCaption, setEditCaption] = useState<{ id: string; caption: string } | null>(null);
+  const [currentPlan, setCurrentPlan] = useState('free');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
+  const planConfig = PLANS.find(p => p.id === currentPlan) || PLANS[0];
+  const imageLimit = planConfig.limits.galleryImages;
+  const isAtLimit = images.length >= imageLimit;
+
   useEffect(() => {
     fetchGallery();
+    fetchPlan();
   }, [vendorId]);
 
   const fetchGallery = async () => {
