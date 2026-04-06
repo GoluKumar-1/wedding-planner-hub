@@ -107,23 +107,23 @@ export function PackageManagement({ vendorId }: PackageManagementProps) {
 
   useEffect(() => {
     if (editingPackage) {
+      const plainFeatures = editingPackage.features
+        ?.filter(f => typeof f === 'string')
+        .join('\n') || '';
+      const svcItems = editingPackage.features
+        ?.filter(f => typeof f === 'object' && f !== null) as ServiceItem[] || [];
       form.reset({
         name: editingPackage.name,
         description: editingPackage.description || '',
         price: editingPackage.price.toString(),
-        features: editingPackage.features?.join('\n') || '',
+        features: plainFeatures,
         is_popular: editingPackage.is_popular || false,
         is_active: editingPackage.is_active ?? true,
       });
+      setServiceItems(svcItems);
     } else {
-      form.reset({
-        name: '',
-        description: '',
-        price: '',
-        features: '',
-        is_popular: false,
-        is_active: true,
-      });
+      form.reset({ name: '', description: '', price: '', features: '', is_popular: false, is_active: true });
+      setServiceItems([]);
     }
   }, [editingPackage, form]);
 
@@ -143,9 +143,7 @@ export function PackageManagement({ vendorId }: PackageManagementProps) {
         name: pkg.name,
         description: pkg.description,
         price: pkg.price,
-        features: Array.isArray(pkg.features) 
-          ? pkg.features.filter((f): f is string => typeof f === 'string')
-          : [],
+        features: Array.isArray(pkg.features) ? pkg.features as any[] : [],
         is_popular: pkg.is_popular,
         is_active: pkg.is_active,
       }));
@@ -161,17 +159,22 @@ export function PackageManagement({ vendorId }: PackageManagementProps) {
   const handleSubmit = async (data: PackageFormData) => {
     setSaving(true);
     try {
-      const featuresArray = data.features
+      const plainFeatures = (data.features || '')
         .split('\n')
         .map((f) => f.trim())
         .filter((f) => f.length > 0);
+
+      const allFeatures: any[] = [...plainFeatures, ...serviceItems];
+      const totalPrice = serviceItems.length > 0
+        ? serviceItems.reduce((s, item) => s + item.charge, 0)
+        : parseFloat(data.price);
 
       const packageData = {
         vendor_id: vendorId,
         name: data.name,
         description: data.description,
-        price: parseFloat(data.price),
-        features: featuresArray,
+        price: totalPrice,
+        features: allFeatures,
         is_popular: data.is_popular,
         is_active: data.is_active,
       };
