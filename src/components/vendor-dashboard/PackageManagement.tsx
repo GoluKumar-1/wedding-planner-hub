@@ -239,6 +239,14 @@ export function PackageManagement({ vendorId }: PackageManagementProps) {
   };
 
   const openCreateDialog = () => {
+    if (isAtLimit) {
+      toast({
+        variant: 'destructive',
+        title: 'Plan Limit Reached',
+        description: `Your ${planConfig.name} plan allows ${packageLimit === 999 ? 'unlimited' : packageLimit} packages. Please upgrade your plan.`,
+      });
+      return;
+    }
     setEditingPackage(null);
     setDialogOpen(true);
   };
@@ -263,8 +271,14 @@ export function PackageManagement({ vendorId }: PackageManagementProps) {
         <div>
           <h2 className="text-2xl font-display font-bold">Package Management</h2>
           <p className="text-muted-foreground">
-            Create and manage your service packages ({packages.length} packages)
+            Create and manage your service packages ({packages.length}/{packageLimit === 999 ? '∞' : packageLimit} packages)
           </p>
+          {isAtLimit && (
+            <p className="text-sm text-destructive flex items-center gap-1 mt-1">
+              <Crown className="h-3 w-3" />
+              Limit reached — upgrade your plan for more packages
+            </p>
+          )}
         </div>
 
         <Button onClick={openCreateDialog}>
