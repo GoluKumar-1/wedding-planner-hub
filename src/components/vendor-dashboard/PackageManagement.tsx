@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, Edit, Trash2, Star, Package as PackageIcon, Check } from 'lucide-react';
+import { Plus, Edit, Trash2, Star, Package as PackageIcon, Check, Crown } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/form';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { PLANS } from './PlanUpgrade';
 
 interface PackageManagementProps {
   vendorId: string;
@@ -61,7 +62,12 @@ export function PackageManagement({ vendorId }: PackageManagementProps) {
   const [editingPackage, setEditingPackage] = useState<VendorPackage | null>(null);
   const [deletePackage, setDeletePackage] = useState<VendorPackage | null>(null);
   const [saving, setSaving] = useState(false);
+  const [currentPlan, setCurrentPlan] = useState('free');
   const { toast } = useToast();
+
+  const planConfig = PLANS.find(p => p.id === currentPlan) || PLANS[0];
+  const packageLimit = planConfig.limits.packages;
+  const isAtLimit = packages.length >= packageLimit;
 
   const form = useForm<PackageFormData>({
     resolver: zodResolver(packageSchema),
@@ -77,6 +83,19 @@ export function PackageManagement({ vendorId }: PackageManagementProps) {
 
   useEffect(() => {
     fetchPackages();
+    fetchPlan();
+  }, [vendorId]);
+
+  const fetchPlan = async () => {
+    const { data } = await supabase
+      .from('vendor_subscriptions')
+      .select('plan, status, expires_at')
+      .eq('vendor_id', vendorId)
+      .maybeSingle();
+    if (data && data.status === 'active' && (!data.expires_at || new Date(data.expires_at) > new Date())) {
+      setCurrentPlan(data.plan);
+    }
+  };
   }, [vendorId]);
 
   useEffect(() => {
