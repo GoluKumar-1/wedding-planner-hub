@@ -96,7 +96,6 @@ export function PackageManagement({ vendorId }: PackageManagementProps) {
       setCurrentPlan(data.plan);
     }
   };
-  }, [vendorId]);
 
   useEffect(() => {
     if (editingPackage) {
