@@ -259,16 +259,22 @@ export function PaymentStep({
             <span>GST (4%)</span>
             <span>+{fmt(fees.gstFee)}</span>
           </div>
+          {couponDiscount > 0 && (
+            <div className="flex justify-between text-green-600 font-medium">
+              <span>Coupon Discount</span>
+              <span>-{fmt(couponDiscount)}</span>
+            </div>
+          )}
           <Separator />
           <div className="flex justify-between font-semibold">
             <span>Total</span>
-            <span>{fmt(fees.totalAmount)}</span>
+            <span>{fmt(Math.max(0, fees.totalAmount - couponDiscount))}</span>
           </div>
           {paymentType === 'advance' && (
             <>
               <div className="flex justify-between text-primary font-bold">
                 <span>Pay Now ({fees.minAdvancePercent}%)</span>
-                <span>{fmt(fees.payNow)}</span>
+                <span>{fmt(Math.max(0, fees.payNow - couponDiscount))}</span>
               </div>
               <div className="flex justify-between text-muted-foreground">
                 <span>Remaining (due before event)</span>
@@ -278,6 +284,27 @@ export function PaymentStep({
           )}
         </CardContent>
       </Card>
+
+      {/* Coupon Code */}
+      <div className="space-y-2">
+        <Label className="text-base font-semibold">Have a Promo Code?</Label>
+        <CouponInput
+          orderAmount={fees.totalAmount}
+          userId={customerId}
+          onApply={(discount, id, code) => {
+            setCouponDiscount(discount);
+            setCouponId(id);
+            setCouponCode(code);
+          }}
+          onRemove={() => {
+            setCouponDiscount(0);
+            setCouponId(null);
+            setCouponCode(null);
+          }}
+          appliedCode={couponCode || undefined}
+          appliedDiscount={couponDiscount}
+        />
+      </div>
 
       {/* Payment Method */}
       <div className="space-y-3">
