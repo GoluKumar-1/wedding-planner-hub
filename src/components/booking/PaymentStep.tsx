@@ -110,6 +110,13 @@ export function PaymentStep({
             booking_id: bookingId,
           },
         ]);
+        // Record coupon usage
+        if (couponId) {
+          await supabase.from('coupon_usage').insert({
+            coupon_id: couponId, user_id: customerId, booking_id: bookingId, discount_amount: couponDiscount,
+          });
+          await supabase.rpc('increment_coupon_usage' as any, { coupon_id_input: couponId }).catch(() => {});
+        }
         toast({ title: 'Booking Confirmed!', description: 'Cash on delivery selected. Pay on the event day.' });
         onSuccess();
         return;
