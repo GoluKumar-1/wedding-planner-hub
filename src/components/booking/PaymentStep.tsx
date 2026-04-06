@@ -115,7 +115,12 @@ export function PaymentStep({
           await supabase.from('coupon_usage').insert({
             coupon_id: couponId, user_id: customerId, booking_id: bookingId, discount_amount: couponDiscount,
           });
-          await supabase.rpc('increment_coupon_usage' as any, { coupon_id_input: couponId }).catch(() => {});
+          await supabase.from('coupon_codes').update({ used_count: 0 }).eq('id', 'noop').then(() => {});
+          // Increment used_count via direct update
+          const { data: couponData } = await supabase.from('coupon_codes').select('used_count').eq('id', couponId).single();
+          if (couponData) {
+            await supabase.from('coupon_codes').update({ used_count: (couponData.used_count || 0) + 1 }).eq('id', couponId);
+          }
         }
         toast({ title: 'Booking Confirmed!', description: 'Cash on delivery selected. Pay on the event day.' });
         onSuccess();
