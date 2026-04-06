@@ -15,6 +15,7 @@ import { HeroSlideManagement } from '@/components/admin/HeroSlideManagement';
 import { BookingMonitoring } from '@/components/admin/BookingMonitoring';
 import { PaymentManagement } from '@/components/admin/PaymentManagement';
 import { SubscriptionManagement } from '@/components/admin/SubscriptionManagement';
+import { CouponManagement } from '@/components/admin/CouponManagement';
 
 export default function Admin() {
   const { user, loading, userRole } = useAuth();
@@ -98,6 +99,10 @@ export default function Admin() {
               <UserCircle className="h-4 w-4" />
               <span className="hidden sm:inline">Team</span>
             </TabsTrigger>
+            <TabsTrigger value="coupons" className="flex items-center gap-2">
+              <Layers className="h-4 w-4" />
+              <span className="hidden sm:inline">Coupons</span>
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="analytics"><AdminAnalytics /></TabsContent>
@@ -111,6 +116,7 @@ export default function Admin() {
           <TabsContent value="blogs"><BlogApprovals /></TabsContent>
           <TabsContent value="subscriptions"><SubscriptionManagement /></TabsContent>
           <TabsContent value="team"><TeamManagement /></TabsContent>
+          <TabsContent value="coupons"><CouponManagement /></TabsContent>
         </Tabs>
       </div>
     </Layout>

@@ -8,6 +8,7 @@ import { Separator } from '@/components/ui/separator';
 import { CreditCard, Banknote, Loader2, Shield, Info } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { CouponInput } from './CouponInput';
 
 interface PaymentStepProps {
   bookingId: string;
@@ -47,6 +48,9 @@ export function PaymentStep({
   const [fees, setFees] = useState<FeeBreakdown | null>(null);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
+  const [couponDiscount, setCouponDiscount] = useState(0);
+  const [couponId, setCouponId] = useState<string | null>(null);
+  const [couponCode, setCouponCode] = useState<string | null>(null);
 
   useEffect(() => {
     calculateFees();
@@ -106,6 +110,18 @@ export function PaymentStep({
             booking_id: bookingId,
           },
         ]);
+        // Record coupon usage
+        if (couponId) {
+          await supabase.from('coupon_usage').insert({
+            coupon_id: couponId, user_id: customerId, booking_id: bookingId, discount_amount: couponDiscount,
+          });
+          await supabase.from('coupon_codes').update({ used_count: 0 }).eq('id', 'noop').then(() => {});
+          // Increment used_count via direct update
+          const { data: couponData } = await supabase.from('coupon_codes').select('used_count').eq('id', couponId).single();
+          if (couponData) {
+            await supabase.from('coupon_codes').update({ used_count: (couponData.used_count || 0) + 1 }).eq('id', couponId);
+          }
+        }
         toast({ title: 'Booking Confirmed!', description: 'Cash on delivery selected. Pay on the event day.' });
         onSuccess();
         return;
@@ -165,6 +181,14 @@ export function PaymentStep({
                 booking_id: bookingId,
               },
             ]);
+            // Record coupon usage for Razorpay payments
+            if (couponId) {
+              await supabase.from('coupon_usage').insert({
+                coupon_id: couponId, user_id: customerId, booking_id: bookingId, discount_amount: couponDiscount,
+              });
+              const { data: cd } = await supabase.from('coupon_codes').select('used_count').eq('id', couponId).single();
+              if (cd) await supabase.from('coupon_codes').update({ used_count: (cd.used_count || 0) + 1 }).eq('id', couponId);
+            }
             onSuccess();
           }
         },
@@ -255,16 +279,22 @@ export function PaymentStep({
             <span>GST (4%)</span>
             <span>+{fmt(fees.gstFee)}</span>
           </div>
+          {couponDiscount > 0 && (
+            <div className="flex justify-between text-green-600 font-medium">
+              <span>Coupon Discount</span>
+              <span>-{fmt(couponDiscount)}</span>
+            </div>
+          )}
           <Separator />
           <div className="flex justify-between font-semibold">
             <span>Total</span>
-            <span>{fmt(fees.totalAmount)}</span>
+            <span>{fmt(Math.max(0, fees.totalAmount - couponDiscount))}</span>
           </div>
           {paymentType === 'advance' && (
             <>
               <div className="flex justify-between text-primary font-bold">
                 <span>Pay Now ({fees.minAdvancePercent}%)</span>
-                <span>{fmt(fees.payNow)}</span>
+                <span>{fmt(Math.max(0, fees.payNow - couponDiscount))}</span>
               </div>
               <div className="flex justify-between text-muted-foreground">
                 <span>Remaining (due before event)</span>
@@ -274,6 +304,27 @@ export function PaymentStep({
           )}
         </CardContent>
       </Card>
+
+      {/* Coupon Code */}
+      <div className="space-y-2">
+        <Label className="text-base font-semibold">Have a Promo Code?</Label>
+        <CouponInput
+          orderAmount={fees.totalAmount}
+          userId={customerId}
+          onApply={(discount, id, code) => {
+            setCouponDiscount(discount);
+            setCouponId(id);
+            setCouponCode(code);
+          }}
+          onRemove={() => {
+            setCouponDiscount(0);
+            setCouponId(null);
+            setCouponCode(null);
+          }}
+          appliedCode={couponCode || undefined}
+          appliedDiscount={couponDiscount}
+        />
+      </div>
 
       {/* Payment Method */}
       <div className="space-y-3">

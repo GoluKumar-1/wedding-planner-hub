@@ -39,16 +39,21 @@ interface VendorPackage {
   name: string;
   description: string | null;
   price: number;
-  features: string[];
+  features: (string | { service: string; charge: number })[];
   is_popular: boolean | null;
   is_active: boolean | null;
+}
+
+interface ServiceItem {
+  service: string;
+  charge: number;
 }
 
 const packageSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
   description: z.string().min(10, 'Description must be at least 10 characters'),
   price: z.string().min(1, 'Please enter a price'),
-  features: z.string().min(1, 'Please enter at least one feature'),
+  features: z.string().optional(),
   is_popular: z.boolean(),
   is_active: z.boolean(),
 });
@@ -63,6 +68,9 @@ export function PackageManagement({ vendorId }: PackageManagementProps) {
   const [deletePackage, setDeletePackage] = useState<VendorPackage | null>(null);
   const [saving, setSaving] = useState(false);
   const [currentPlan, setCurrentPlan] = useState('free');
+  const [serviceItems, setServiceItems] = useState<ServiceItem[]>([]);
+  const [newService, setNewService] = useState('');
+  const [newCharge, setNewCharge] = useState('');
   const { toast } = useToast();
 
   const planConfig = PLANS.find(p => p.id === currentPlan) || PLANS[0];
@@ -99,23 +107,23 @@ export function PackageManagement({ vendorId }: PackageManagementProps) {
 
   useEffect(() => {
     if (editingPackage) {
+      const plainFeatures = editingPackage.features
+        ?.filter(f => typeof f === 'string')
+        .join('\n') || '';
+      const svcItems = editingPackage.features
+        ?.filter(f => typeof f === 'object' && f !== null) as ServiceItem[] || [];
       form.reset({
         name: editingPackage.name,
         description: editingPackage.description || '',
         price: editingPackage.price.toString(),
-        features: editingPackage.features?.join('\n') || '',
+        features: plainFeatures,
         is_popular: editingPackage.is_popular || false,
         is_active: editingPackage.is_active ?? true,
       });
+      setServiceItems(svcItems);
     } else {
-      form.reset({
-        name: '',
-        description: '',
-        price: '',
-        features: '',
-        is_popular: false,
-        is_active: true,
-      });
+      form.reset({ name: '', description: '', price: '', features: '', is_popular: false, is_active: true });
+      setServiceItems([]);
     }
   }, [editingPackage, form]);
 
@@ -135,9 +143,7 @@ export function PackageManagement({ vendorId }: PackageManagementProps) {
         name: pkg.name,
         description: pkg.description,
         price: pkg.price,
-        features: Array.isArray(pkg.features) 
-          ? pkg.features.filter((f): f is string => typeof f === 'string')
-          : [],
+        features: Array.isArray(pkg.features) ? pkg.features as any[] : [],
         is_popular: pkg.is_popular,
         is_active: pkg.is_active,
       }));
@@ -153,17 +159,22 @@ export function PackageManagement({ vendorId }: PackageManagementProps) {
   const handleSubmit = async (data: PackageFormData) => {
     setSaving(true);
     try {
-      const featuresArray = data.features
+      const plainFeatures = (data.features || '')
         .split('\n')
         .map((f) => f.trim())
         .filter((f) => f.length > 0);
+
+      const allFeatures: any[] = [...plainFeatures, ...serviceItems];
+      const totalPrice = serviceItems.length > 0
+        ? serviceItems.reduce((s, item) => s + item.charge, 0)
+        : parseFloat(data.price);
 
       const packageData = {
         vendor_id: vendorId,
         name: data.name,
         description: data.description,
-        price: parseFloat(data.price),
-        features: featuresArray,
+        price: totalPrice,
+        features: allFeatures,
         is_popular: data.is_popular,
         is_active: data.is_active,
       };
@@ -353,9 +364,14 @@ export function PackageManagement({ vendorId }: PackageManagementProps) {
                 {pkg.features && pkg.features.length > 0 && (
                   <ul className="space-y-2">
                     {pkg.features.map((feature, index) => (
-                      <li key={index} className="flex items-start gap-2 text-sm">
-                        <Check className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                        <span>{feature}</span>
+                      <li key={index} className="flex items-start justify-between gap-2 text-sm">
+                        <div className="flex items-start gap-2">
+                          <Check className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
+                          <span>{typeof feature === 'object' && feature !== null ? (feature as ServiceItem).service : String(feature)}</span>
+                        </div>
+                        {typeof feature === 'object' && feature !== null && (
+                          <span className="font-semibold text-primary whitespace-nowrap">₹{(feature as ServiceItem).charge.toLocaleString()}</span>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -432,21 +448,48 @@ export function PackageManagement({ vendorId }: PackageManagementProps) {
                 name="features"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Features (one per line)</FormLabel>
+                    <FormLabel>Additional Features (one per line)</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="Professional photography&#10;50 edited photos&#10;2 hour coverage&#10;Online gallery"
-                        className="min-h-32"
+                        placeholder="Online gallery&#10;Free consultation&#10;Travel included"
+                        className="min-h-20"
                         {...field}
                       />
                     </FormControl>
-                    <FormDescription>
-                      Enter each feature on a new line
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
+
+              {/* Service Items with Charges */}
+              <div className="space-y-3">
+                <FormLabel>Services with Individual Charges</FormLabel>
+                {serviceItems.map((item, i) => (
+                  <div key={i} className="flex items-center gap-2 text-sm border rounded-md p-2">
+                    <span className="flex-1">{item.service}</span>
+                    <span className="font-semibold">₹{item.charge.toLocaleString()}</span>
+                    <Button type="button" size="icon" variant="ghost" className="h-6 w-6" onClick={() => setServiceItems(prev => prev.filter((_, idx) => idx !== i))}>
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  </div>
+                ))}
+                <div className="flex gap-2">
+                  <Input placeholder="Service name" value={newService} onChange={(e) => setNewService(e.target.value)} className="flex-1" />
+                  <Input placeholder="Charge ₹" type="number" value={newCharge} onChange={(e) => setNewCharge(e.target.value)} className="w-28" />
+                  <Button type="button" variant="outline" size="sm" onClick={() => {
+                    if (newService.trim() && newCharge) {
+                      setServiceItems(prev => [...prev, { service: newService.trim(), charge: parseFloat(newCharge) }]);
+                      setNewService('');
+                      setNewCharge('');
+                    }
+                  }}>
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </div>
+                {serviceItems.length > 0 && (
+                  <p className="text-xs text-muted-foreground">Total from services: ₹{serviceItems.reduce((s, i) => s + i.charge, 0).toLocaleString()} (auto-updates package price)</p>
+                )}
+              </div>
 
               <div className="flex items-center gap-6">
                 <FormField

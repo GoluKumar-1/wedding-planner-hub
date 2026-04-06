@@ -34,7 +34,8 @@ export function FeaturedVendors() {
   }, []);
 
   const fetchFeaturedVendors = async () => {
-    const { data, error } = await supabase
+    // First try featured vendors
+    let { data, error } = await supabase
       .from('vendors')
       .select(`
         id, business_name, slug, description, cover_image_url, logo_url,
@@ -47,6 +48,22 @@ export function FeaturedVendors() {
       .eq('is_featured', true)
       .order('rating', { ascending: false })
       .limit(8);
+
+    // If no featured vendors, show top-rated vendors
+    if (!error && (!data || data.length === 0)) {
+      ({ data, error } = await supabase
+        .from('vendors')
+        .select(`
+          id, business_name, slug, description, cover_image_url, logo_url,
+          rating, review_count, min_price, max_price, is_verified,
+          category:categories(name, slug),
+          city:cities(name)
+        `)
+        .eq('is_active', true)
+        .eq('is_approved', true)
+        .order('rating', { ascending: false })
+        .limit(8));
+    }
 
     if (!error && data) setVendors(data as Vendor[]);
     setLoading(false);
