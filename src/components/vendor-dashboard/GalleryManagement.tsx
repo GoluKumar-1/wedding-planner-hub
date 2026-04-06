@@ -206,8 +206,14 @@ export function GalleryManagement({ vendorId }: GalleryManagementProps) {
         <div>
           <h2 className="text-2xl font-display font-bold">Gallery Management</h2>
           <p className="text-muted-foreground">
-            Upload and manage your portfolio images ({images.length} images)
+            Upload and manage your portfolio images ({images.length}/{imageLimit === 999 ? '∞' : imageLimit} images)
           </p>
+          {isAtLimit && (
+            <p className="text-sm text-destructive flex items-center gap-1 mt-1">
+              <Crown className="h-3 w-3" />
+              Limit reached — upgrade your plan for more images
+            </p>
+          )}
         </div>
 
         <div>
