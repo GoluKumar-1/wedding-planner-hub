@@ -57,6 +57,17 @@ export function GalleryManagement({ vendorId }: GalleryManagementProps) {
     }
   };
 
+  const fetchPlan = async () => {
+    const { data } = await supabase
+      .from('vendor_subscriptions')
+      .select('plan, status, expires_at')
+      .eq('vendor_id', vendorId)
+      .maybeSingle();
+    if (data && data.status === 'active' && (!data.expires_at || new Date(data.expires_at) > new Date())) {
+      setCurrentPlan(data.plan);
+    }
+  };
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
