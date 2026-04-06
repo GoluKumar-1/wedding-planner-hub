@@ -72,6 +72,15 @@ export function GalleryManagement({ vendorId }: GalleryManagementProps) {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
+    if (images.length + files.length > imageLimit) {
+      toast({
+        variant: 'destructive',
+        title: 'Plan Limit Reached',
+        description: `Your ${planConfig.name} plan allows ${imageLimit === 999 ? 'unlimited' : imageLimit} gallery images. Please upgrade your plan.`,
+      });
+      return;
+    }
+
     setUploading(true);
 
     try {
