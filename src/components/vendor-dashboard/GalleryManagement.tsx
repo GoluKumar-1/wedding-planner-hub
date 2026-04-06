@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Upload, Trash2, Image as ImageIcon, Plus } from 'lucide-react';
+import { Upload, Trash2, Image as ImageIcon, Plus, Crown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { PLANS } from './PlanUpgrade';
 
 interface GalleryManagementProps {
   vendorId: string;
@@ -26,11 +27,17 @@ export function GalleryManagement({ vendorId }: GalleryManagementProps) {
   const [uploading, setUploading] = useState(false);
   const [deleteImage, setDeleteImage] = useState<GalleryImage | null>(null);
   const [editCaption, setEditCaption] = useState<{ id: string; caption: string } | null>(null);
+  const [currentPlan, setCurrentPlan] = useState('free');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
+  const planConfig = PLANS.find(p => p.id === currentPlan) || PLANS[0];
+  const imageLimit = planConfig.limits.galleryImages;
+  const isAtLimit = images.length >= imageLimit;
+
   useEffect(() => {
     fetchGallery();
+    fetchPlan();
   }, [vendorId]);
 
   const fetchGallery = async () => {
@@ -50,9 +57,29 @@ export function GalleryManagement({ vendorId }: GalleryManagementProps) {
     }
   };
 
+  const fetchPlan = async () => {
+    const { data } = await supabase
+      .from('vendor_subscriptions')
+      .select('plan, status, expires_at')
+      .eq('vendor_id', vendorId)
+      .maybeSingle();
+    if (data && data.status === 'active' && (!data.expires_at || new Date(data.expires_at) > new Date())) {
+      setCurrentPlan(data.plan);
+    }
+  };
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
+
+    if (images.length + files.length > imageLimit) {
+      toast({
+        variant: 'destructive',
+        title: 'Plan Limit Reached',
+        description: `Your ${planConfig.name} plan allows ${imageLimit === 999 ? 'unlimited' : imageLimit} gallery images. Please upgrade your plan.`,
+      });
+      return;
+    }
 
     setUploading(true);
 
@@ -179,8 +206,14 @@ export function GalleryManagement({ vendorId }: GalleryManagementProps) {
         <div>
           <h2 className="text-2xl font-display font-bold">Gallery Management</h2>
           <p className="text-muted-foreground">
-            Upload and manage your portfolio images ({images.length} images)
+            Upload and manage your portfolio images ({images.length}/{imageLimit === 999 ? '∞' : imageLimit} images)
           </p>
+          {isAtLimit && (
+            <p className="text-sm text-destructive flex items-center gap-1 mt-1">
+              <Crown className="h-3 w-3" />
+              Limit reached — upgrade your plan for more images
+            </p>
+          )}
         </div>
 
         <div>
