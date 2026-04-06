@@ -181,6 +181,14 @@ export function PaymentStep({
                 booking_id: bookingId,
               },
             ]);
+            // Record coupon usage for Razorpay payments
+            if (couponId) {
+              await supabase.from('coupon_usage').insert({
+                coupon_id: couponId, user_id: customerId, booking_id: bookingId, discount_amount: couponDiscount,
+              });
+              const { data: cd } = await supabase.from('coupon_codes').select('used_count').eq('id', couponId).single();
+              if (cd) await supabase.from('coupon_codes').update({ used_count: (cd.used_count || 0) + 1 }).eq('id', couponId);
+            }
             onSuccess();
           }
         },
