@@ -448,21 +448,48 @@ export function PackageManagement({ vendorId }: PackageManagementProps) {
                 name="features"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Features (one per line)</FormLabel>
+                    <FormLabel>Additional Features (one per line)</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="Professional photography&#10;50 edited photos&#10;2 hour coverage&#10;Online gallery"
-                        className="min-h-32"
+                        placeholder="Online gallery&#10;Free consultation&#10;Travel included"
+                        className="min-h-20"
                         {...field}
                       />
                     </FormControl>
-                    <FormDescription>
-                      Enter each feature on a new line
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
+
+              {/* Service Items with Charges */}
+              <div className="space-y-3">
+                <FormLabel>Services with Individual Charges</FormLabel>
+                {serviceItems.map((item, i) => (
+                  <div key={i} className="flex items-center gap-2 text-sm border rounded-md p-2">
+                    <span className="flex-1">{item.service}</span>
+                    <span className="font-semibold">₹{item.charge.toLocaleString()}</span>
+                    <Button type="button" size="icon" variant="ghost" className="h-6 w-6" onClick={() => setServiceItems(prev => prev.filter((_, idx) => idx !== i))}>
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  </div>
+                ))}
+                <div className="flex gap-2">
+                  <Input placeholder="Service name" value={newService} onChange={(e) => setNewService(e.target.value)} className="flex-1" />
+                  <Input placeholder="Charge ₹" type="number" value={newCharge} onChange={(e) => setNewCharge(e.target.value)} className="w-28" />
+                  <Button type="button" variant="outline" size="sm" onClick={() => {
+                    if (newService.trim() && newCharge) {
+                      setServiceItems(prev => [...prev, { service: newService.trim(), charge: parseFloat(newCharge) }]);
+                      setNewService('');
+                      setNewCharge('');
+                    }
+                  }}>
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </div>
+                {serviceItems.length > 0 && (
+                  <p className="text-xs text-muted-foreground">Total from services: ₹{serviceItems.reduce((s, i) => s + i.charge, 0).toLocaleString()} (auto-updates package price)</p>
+                )}
+              </div>
 
               <div className="flex items-center gap-6">
                 <FormField
