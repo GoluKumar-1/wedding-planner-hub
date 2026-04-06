@@ -8,6 +8,7 @@ import { Separator } from '@/components/ui/separator';
 import { CreditCard, Banknote, Loader2, Shield, Info } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { CouponInput } from './CouponInput';
 
 interface PaymentStepProps {
   bookingId: string;
@@ -47,6 +48,9 @@ export function PaymentStep({
   const [fees, setFees] = useState<FeeBreakdown | null>(null);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
+  const [couponDiscount, setCouponDiscount] = useState(0);
+  const [couponId, setCouponId] = useState<string | null>(null);
+  const [couponCode, setCouponCode] = useState<string | null>(null);
 
   useEffect(() => {
     calculateFees();
