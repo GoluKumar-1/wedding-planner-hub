@@ -39,16 +39,21 @@ interface VendorPackage {
   name: string;
   description: string | null;
   price: number;
-  features: string[];
+  features: (string | { service: string; charge: number })[];
   is_popular: boolean | null;
   is_active: boolean | null;
+}
+
+interface ServiceItem {
+  service: string;
+  charge: number;
 }
 
 const packageSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
   description: z.string().min(10, 'Description must be at least 10 characters'),
   price: z.string().min(1, 'Please enter a price'),
-  features: z.string().min(1, 'Please enter at least one feature'),
+  features: z.string().optional(),
   is_popular: z.boolean(),
   is_active: z.boolean(),
 });
@@ -63,6 +68,9 @@ export function PackageManagement({ vendorId }: PackageManagementProps) {
   const [deletePackage, setDeletePackage] = useState<VendorPackage | null>(null);
   const [saving, setSaving] = useState(false);
   const [currentPlan, setCurrentPlan] = useState('free');
+  const [serviceItems, setServiceItems] = useState<ServiceItem[]>([]);
+  const [newService, setNewService] = useState('');
+  const [newCharge, setNewCharge] = useState('');
   const { toast } = useToast();
 
   const planConfig = PLANS.find(p => p.id === currentPlan) || PLANS[0];
