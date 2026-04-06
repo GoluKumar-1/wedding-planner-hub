@@ -364,9 +364,14 @@ export function PackageManagement({ vendorId }: PackageManagementProps) {
                 {pkg.features && pkg.features.length > 0 && (
                   <ul className="space-y-2">
                     {pkg.features.map((feature, index) => (
-                      <li key={index} className="flex items-start gap-2 text-sm">
-                        <Check className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                        <span>{feature}</span>
+                      <li key={index} className="flex items-start justify-between gap-2 text-sm">
+                        <div className="flex items-start gap-2">
+                          <Check className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
+                          <span>{typeof feature === 'object' && feature !== null ? (feature as ServiceItem).service : String(feature)}</span>
+                        </div>
+                        {typeof feature === 'object' && feature !== null && (
+                          <span className="font-semibold text-primary whitespace-nowrap">₹{(feature as ServiceItem).charge.toLocaleString()}</span>
+                        )}
                       </li>
                     ))}
                   </ul>
