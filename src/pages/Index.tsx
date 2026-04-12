@@ -15,6 +15,7 @@ const Index = () => {
       <HeroSection />
       <TrustBadges />
       <CategoriesSection />
+      <TopRatedVendors />
       <FeaturedVendors />
       <HowItWorks />
       <WeddingCountdown />
