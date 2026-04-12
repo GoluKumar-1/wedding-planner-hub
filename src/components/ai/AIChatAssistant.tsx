@@ -10,10 +10,10 @@ type Msg = { role: 'user' | 'assistant'; content: string };
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-chat-assistant`;
 
 const QUICK_PROMPTS = [
-  "Help me find a photographer",
-  "Suggest a wedding theme",
-  "How to plan my budget?",
-  "Best venues in my city",
+  "Find affordable vendors in my city",
+  "Suggest best photographers near me",
+  "Help me plan my wedding budget",
+  "Show top-rated venues with prices",
 ];
 
 export function AIChatAssistant() {
