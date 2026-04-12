@@ -283,6 +283,7 @@ export function VendorApprovals() {
                   <TableHead>Business</TableHead>
                   <TableHead>Category</TableHead>
                   <TableHead>Location</TableHead>
+                  <TableHead>Contact Details</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Featured</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
@@ -293,9 +294,39 @@ export function VendorApprovals() {
                   <TableRow key={vendor.id}>
                     <TableCell>
                       <div className="font-medium">{vendor.business_name}</div>
+                      {vendor.website && (
+                        <a 
+                          href={vendor.website} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="text-xs text-primary hover:underline flex items-center gap-1"
+                        >
+                          <Globe className="h-3 w-3" />
+                          Website
+                        </a>
+                      )}
                     </TableCell>
                     <TableCell>{vendor.categories?.name || 'N/A'}</TableCell>
                     <TableCell>{vendor.cities?.name || 'N/A'}</TableCell>
+                    <TableCell>
+                      <div className="space-y-1">
+                        {vendor.email && (
+                          <a href={`mailto:${vendor.email}`} className="flex items-center gap-1 text-xs hover:text-primary">
+                            <Mail className="h-3 w-3" />
+                            {vendor.email}
+                          </a>
+                        )}
+                        {vendor.phone && (
+                          <a href={`tel:${vendor.phone}`} className="flex items-center gap-1 text-xs hover:text-primary">
+                            <Phone className="h-3 w-3" />
+                            {vendor.phone}
+                          </a>
+                        )}
+                        {!vendor.email && !vendor.phone && (
+                          <span className="text-xs text-muted-foreground">No contact info</span>
+                        )}
+                      </div>
+                    </TableCell>
                     <TableCell>
                       <Badge variant={vendor.is_active ? 'default' : 'secondary'}>
                         {vendor.is_active ? 'Active' : 'Inactive'}
