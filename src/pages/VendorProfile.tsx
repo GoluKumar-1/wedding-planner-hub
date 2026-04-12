@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { 
-  MapPin, Star, Heart, Share2, Phone, Mail, Globe, 
-  Calendar, Check, ChevronLeft, ChevronRight, MessageCircle
+  MapPin, Star, Heart, Share2, Mail, 
+  Calendar, Check, ChevronLeft, ChevronRight
 } from 'lucide-react';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
