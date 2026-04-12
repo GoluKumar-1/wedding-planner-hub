@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { 
-  MapPin, Star, Heart, Share2, Phone, Mail, Globe, 
-  Calendar, Check, ChevronLeft, ChevronRight, MessageCircle
+  MapPin, Star, Heart, Share2, Mail, 
+  Calendar, Check, ChevronLeft, ChevronRight
 } from 'lucide-react';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
@@ -181,35 +181,8 @@ export default function VendorProfile() {
     }
   };
 
-  const handleSendMessage = async () => {
-    if (!user) {
-      toast({ title: 'Please sign in to send messages' });
-      navigate('/auth');
-      return;
-    }
-    if (!vendor) return;
-
-    // Create a placeholder message to start the conversation
-    const { error } = await supabase
-      .from('messages')
-      .insert({
-        content: `Hi! I'm interested in your services.`,
-        sender_id: user.id,
-        receiver_id: vendor.user_id,
-        vendor_id: vendor.id,
-      });
-
-    if (error) {
-      toast({ 
-        variant: 'destructive',
-        title: 'Failed to start conversation',
-        description: error.message 
-      });
-      return;
-    }
-
-    // Navigate to messages page
-    navigate(`/messages?vendor=${vendor.id}&user=${vendor.user_id}`);
+  const handleContactAdmin = () => {
+    navigate('/contact');
   };
 
   const allImages = vendor?.cover_image_url
@@ -451,7 +424,7 @@ export default function VendorProfile() {
             {/* Contact Card */}
             <Card className="sticky top-24">
               <CardHeader>
-                <CardTitle>Contact Vendor</CardTitle>
+                <CardTitle>Interested in this Vendor?</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="text-center p-4 bg-secondary rounded-lg">
@@ -461,9 +434,15 @@ export default function VendorProfile() {
                   </p>
                 </div>
 
-                <Button className="w-full gap-2" size="lg" onClick={handleSendMessage}>
-                  <MessageCircle className="h-4 w-4" />
-                  Send Message
+                <div className="p-3 bg-muted/50 rounded-lg text-center">
+                  <p className="text-sm text-muted-foreground">
+                    To enquire about this vendor, please contact our team. We'll connect you with the right vendor for your needs.
+                  </p>
+                </div>
+
+                <Button className="w-full gap-2" size="lg" onClick={handleContactAdmin}>
+                  <Mail className="h-4 w-4" />
+                  Contact Sadiwallah Team
                 </Button>
 
                 <Button 
@@ -476,32 +455,14 @@ export default function VendorProfile() {
                   Book Now
                 </Button>
 
-                <div className="pt-4 space-y-3 border-t">
-                  {vendor.phone && (
-                    <a href={`tel:${vendor.phone}`} className="flex items-center gap-3 text-sm hover:text-primary">
-                      <Phone className="h-4 w-4" />
-                      {vendor.phone}
-                    </a>
-                  )}
-                  {vendor.email && (
-                    <a href={`mailto:${vendor.email}`} className="flex items-center gap-3 text-sm hover:text-primary">
-                      <Mail className="h-4 w-4" />
-                      {vendor.email}
-                    </a>
-                  )}
-                  {vendor.website && (
-                    <a href={vendor.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-sm hover:text-primary">
-                      <Globe className="h-4 w-4" />
-                      Visit Website
-                    </a>
-                  )}
-                  {vendor.address && (
-                    <p className="flex items-start gap-3 text-sm">
+                {vendor.address && (
+                  <div className="pt-4 border-t">
+                    <p className="flex items-start gap-3 text-sm text-muted-foreground">
                       <MapPin className="h-4 w-4 shrink-0 mt-0.5" />
                       {vendor.address}
                     </p>
-                  )}
-                </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
