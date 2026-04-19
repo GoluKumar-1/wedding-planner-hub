@@ -193,8 +193,12 @@ export function FeaturedVendors() {
                     {vendor.is_verified && <Badge className="bg-accent text-accent-foreground">Verified</Badge>}
                     {vendor.category && <Badge variant="secondary">{vendor.category.name}</Badge>}
                   </div>
-                  <button className="absolute top-3 right-3 p-2 rounded-full bg-white/90 hover:bg-white hover:scale-110 transition-all">
-                    <Heart className="h-4 w-4 text-primary" />
+                  <button
+                    onClick={(e) => toggleCompare(e, vendor)}
+                    className={`absolute top-3 right-3 p-2 rounded-full transition-all hover:scale-110 ${has(vendor.id) ? 'bg-primary text-primary-foreground' : 'bg-white/90 hover:bg-white text-primary'}`}
+                    aria-label={has(vendor.id) ? 'Remove from compare' : 'Add to compare'}
+                  >
+                    {has(vendor.id) ? <Check className="h-4 w-4" /> : <GitCompareArrows className="h-4 w-4" />}
                   </button>
                   <div className="absolute bottom-3 right-3">
                     <Badge className="bg-white/90 text-foreground font-semibold">{formatPrice(vendor.min_price, vendor.max_price)}</Badge>
