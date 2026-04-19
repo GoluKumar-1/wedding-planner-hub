@@ -336,63 +336,98 @@ export default function Vendors() {
                 ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6'
                 : 'space-y-4'
               }>
-                 {filteredVendors.map((vendor, index) => (
-                  <Link key={vendor.id} to={`/vendor/${vendor.slug}`}>
-                     <Card className={`group overflow-hidden card-hover hover-lift animate-slide-up ${viewMode === 'list' ? 'flex' : ''} stagger-${(index % 6) + 1}`}>
-                      <div className={`relative overflow-hidden ${viewMode === 'list' ? 'w-48 shrink-0' : 'h-48'}`}>
-                        <img
-                          src={vendor.cover_image_url || vendor.logo_url || 'https://images.unsplash.com/photo-1519741497674-611481863552?w=600'}
-                          alt={vendor.business_name}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                        <div className="absolute top-3 left-3 flex gap-2">
-                          {vendor.is_verified && (
-                            <Badge className="bg-accent text-accent-foreground">Verified</Badge>
-                          )}
-                        </div>
-                        <button className="absolute top-3 right-3 p-2 rounded-full bg-white/90 hover:bg-white">
-                          <Heart className="h-4 w-4 text-primary" />
-                        </button>
-                      </div>
-                      <CardContent className="p-4 flex-1">
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <h3 className="font-display text-lg font-semibold group-hover:text-primary transition-colors line-clamp-1">
-                              {vendor.business_name}
-                            </h3>
-                            {vendor.category && (
-                              <Badge variant="secondary" className="mt-1">{vendor.category.name}</Badge>
+                 {filteredVendors.map((vendor, index) => {
+                  const inCompare = has(vendor.id);
+                  return (
+                  <div key={vendor.id} className="relative">
+                    <Link to={`/vendor/${vendor.slug}`}>
+                       <Card className={`group overflow-hidden card-hover hover-lift animate-slide-up ${viewMode === 'list' ? 'flex' : ''} stagger-${(index % 6) + 1}`}>
+                        <div className={`relative overflow-hidden ${viewMode === 'list' ? 'w-48 shrink-0' : 'h-48'}`}>
+                          <img
+                            src={vendor.cover_image_url || vendor.logo_url || 'https://images.unsplash.com/photo-1519741497674-611481863552?w=600'}
+                            alt={vendor.business_name}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                          <div className="absolute top-3 left-3 flex gap-2">
+                            {vendor.is_verified && (
+                              <Badge className="bg-accent text-accent-foreground">Verified</Badge>
                             )}
                           </div>
-                          <Badge className="bg-white/90 text-foreground font-semibold shrink-0">
-                            {formatPrice(vendor.min_price, vendor.max_price)}
-                          </Badge>
+                          <button className="absolute top-3 right-3 p-2 rounded-full bg-white/90 hover:bg-white">
+                            <Heart className="h-4 w-4 text-primary" />
+                          </button>
                         </div>
-                        {vendor.city && (
-                          <div className="flex items-center gap-1 text-sm text-muted-foreground mt-2">
-                            <MapPin className="h-3 w-3" />
-                            <span>{vendor.city.name}</span>
+                        <CardContent className="p-4 flex-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <h3 className="font-display text-lg font-semibold group-hover:text-primary transition-colors line-clamp-1">
+                                {vendor.business_name}
+                              </h3>
+                              {vendor.category && (
+                                <Badge variant="secondary" className="mt-1">{vendor.category.name}</Badge>
+                              )}
+                            </div>
+                            <Badge className="bg-white/90 text-foreground font-semibold shrink-0">
+                              {formatPrice(vendor.min_price, vendor.max_price)}
+                            </Badge>
                           </div>
-                        )}
-                        {viewMode === 'list' && vendor.description && (
-                          <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
-                            {vendor.description}
-                          </p>
-                        )}
-                        <div className="flex items-center gap-2 mt-3">
-                          <div className="flex items-center gap-1 px-2 py-1 bg-accent/10 rounded-full">
-                            <Star className="h-3 w-3 fill-accent text-accent" />
-                            <span className="text-sm font-medium">{vendor.rating.toFixed(1)}</span>
+                          {vendor.city && (
+                            <div className="flex items-center gap-1 text-sm text-muted-foreground mt-2">
+                              <MapPin className="h-3 w-3" />
+                              <span>{vendor.city.name}</span>
+                            </div>
+                          )}
+                          {viewMode === 'list' && vendor.description && (
+                            <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
+                              {vendor.description}
+                            </p>
+                          )}
+                          <div className="flex items-center gap-2 mt-3">
+                            <div className="flex items-center gap-1 px-2 py-1 bg-accent/10 rounded-full">
+                              <Star className="h-3 w-3 fill-accent text-accent" />
+                              <span className="text-sm font-medium">{vendor.rating.toFixed(1)}</span>
+                            </div>
+                            <span className="text-xs text-muted-foreground">
+                              ({vendor.review_count} reviews)
+                            </span>
                           </div>
-                          <span className="text-xs text-muted-foreground">
-                            ({vendor.review_count} reviews)
-                          </span>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                ))}
+                        </CardContent>
+                      </Card>
+                    </Link>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={inCompare ? 'default' : 'secondary'}
+                      className="absolute bottom-3 right-3 h-8 gap-1 shadow-md z-10"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (inCompare) {
+                          remove(vendor.id);
+                        } else {
+                          add({
+                            id: vendor.id,
+                            business_name: vendor.business_name,
+                            slug: vendor.slug,
+                            cover_image_url: vendor.cover_image_url,
+                            logo_url: vendor.logo_url,
+                            rating: vendor.rating,
+                            review_count: vendor.review_count,
+                            min_price: vendor.min_price,
+                            max_price: vendor.max_price,
+                            is_verified: vendor.is_verified,
+                            category: vendor.category,
+                            city: vendor.city,
+                          });
+                        }
+                      }}
+                    >
+                      {inCompare ? <><Check className="h-3.5 w-3.5" /> Comparing</> : <><GitCompareArrows className="h-3.5 w-3.5" /> Compare</>}
+                    </Button>
+                  </div>
+                  );
+                })}
               </div>
             )}
           </div>
