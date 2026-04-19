@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Star, Navigation, Loader2, X } from 'lucide-react';
+import { MapPin, Star, Navigation, Loader2, X, GitCompareArrows, Check } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
+import { useCompare } from '@/hooks/useCompare';
 
 interface Vendor {
   id: string;
