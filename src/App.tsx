@@ -48,36 +48,40 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <AuthProvider>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/admin" element={<Admin />} />
-              <Route path="/vendors" element={<Vendors />} />
-              <Route path="/vendor/:slug" element={<VendorProfile />} />
-              <Route path="/categories" element={<Categories />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/faq" element={<FAQ />} />
-              <Route path="/blog" element={<Blog />} />
-              <Route path="/blog/:slug" element={<BlogPost />} />
-              <Route path="/become-vendor" element={<BecomeVendor />} />
-              <Route path="/vendor/dashboard" element={<VendorDashboard />} />
-              <Route path="/dashboard" element={<CustomerDashboard />} />
-              <Route path="/messages" element={<Messages />} />
-              <Route path="/wishlist" element={<Wishlist />} />
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/budget-planner" element={<BudgetPlanner />} />
-              <Route path="/wedding-checklist" element={<WeddingChecklist />} />
-              <Route path="/guest-list" element={<GuestList />} />
-              <Route path="/wedding-themes" element={<WeddingThemes />} />
-              <Route path="/privacy" element={<PrivacyPolicy />} />
-              <Route path="/terms" element={<TermsOfService />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-            <AIChatAssistant />
+            <CompareProvider>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/auth" element={<Auth />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/admin" element={<Admin />} />
+                <Route path="/vendors" element={<Vendors />} />
+                <Route path="/vendor/:slug" element={<VendorProfile />} />
+                <Route path="/compare" element={<Compare />} />
+                <Route path="/categories" element={<Categories />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/faq" element={<FAQ />} />
+                <Route path="/blog" element={<Blog />} />
+                <Route path="/blog/:slug" element={<BlogPost />} />
+                <Route path="/become-vendor" element={<BecomeVendor />} />
+                <Route path="/vendor/dashboard" element={<VendorDashboard />} />
+                <Route path="/dashboard" element={<CustomerDashboard />} />
+                <Route path="/messages" element={<Messages />} />
+                <Route path="/wishlist" element={<Wishlist />} />
+                <Route path="/profile" element={<Profile />} />
+                <Route path="/budget-planner" element={<BudgetPlanner />} />
+                <Route path="/wedding-checklist" element={<WeddingChecklist />} />
+                <Route path="/guest-list" element={<GuestList />} />
+                <Route path="/wedding-themes" element={<WeddingThemes />} />
+                <Route path="/privacy" element={<PrivacyPolicy />} />
+                <Route path="/terms" element={<TermsOfService />} />
+                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+              <AIChatAssistant />
+              <CompareBar />
+            </CompareProvider>
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
