@@ -202,6 +202,3 @@ export function FeaturedVendors() {
     </section>
   );
 }
-    </section>
-  );
-}
