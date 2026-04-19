@@ -920,6 +920,36 @@ export type Database = {
           },
         ]
       }
+      saved_comparisons: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          updated_at: string
+          user_id: string
+          vendor_ids: string[]
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          updated_at?: string
+          user_id: string
+          vendor_ids?: string[]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          updated_at?: string
+          user_id?: string
+          vendor_ids?: string[]
+        }
+        Relationships: []
+      }
       team_members: {
         Row: {
           created_at: string
