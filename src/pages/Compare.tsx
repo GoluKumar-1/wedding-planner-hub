@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useCompare } from '@/hooks/useCompare';
+import { SaveComparisonDialog } from '@/components/compare/SaveComparisonDialog';
 
 export default function Compare() {
   const { items, remove, clear } = useCompare();
@@ -37,9 +38,12 @@ export default function Compare() {
               </p>
             </div>
             {items.length > 0 && (
-              <Button variant="outline" onClick={clear}>
-                <Trash2 className="h-4 w-4 mr-1" /> Clear All
-              </Button>
+              <div className="flex gap-2">
+                <SaveComparisonDialog vendorIds={items.map(v => v.id)} />
+                <Button variant="outline" onClick={clear}>
+                  <Trash2 className="h-4 w-4 mr-1" /> Clear All
+                </Button>
+              </div>
             )}
           </div>
         </div>

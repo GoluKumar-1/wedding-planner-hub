@@ -8,6 +8,7 @@ import { CompareProvider } from "@/hooks/useCompare";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AIChatAssistant } from "@/components/ai/AIChatAssistant";
 import { CompareBar } from "@/components/compare/CompareBar";
+import { CookieConsent } from "@/components/CookieConsent";
 import Compare from "./pages/Compare";
 
 // Pages
@@ -81,6 +82,7 @@ const App = () => (
               </Routes>
               <AIChatAssistant />
               <CompareBar />
+              <CookieConsent />
             </CompareProvider>
           </AuthProvider>
         </BrowserRouter>
