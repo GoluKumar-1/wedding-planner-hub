@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, MapPin, Heart, ArrowRight } from 'lucide-react';
+import { Star, MapPin, Heart, GitCompareArrows, Check } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useScrollReveal, useStaggerReveal } from '@/hooks/useScrollReveal';
+import { useCompare } from '@/hooks/useCompare';
 
 interface Vendor {
   id: string;
@@ -28,6 +29,30 @@ export function FeaturedVendors() {
   const [loading, setLoading] = useState(true);
   const { ref: headerRef, isVisible: headerVisible } = useScrollReveal();
   const { ref: gridRef, getDelay } = useStaggerReveal(8);
+  const { add, remove, has } = useCompare();
+
+  const toggleCompare = (e: React.MouseEvent, vendor: Vendor) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (has(vendor.id)) {
+      remove(vendor.id);
+    } else {
+      add({
+        id: vendor.id,
+        business_name: vendor.business_name,
+        slug: vendor.slug,
+        cover_image_url: vendor.cover_image_url,
+        logo_url: vendor.logo_url,
+        rating: vendor.rating,
+        review_count: vendor.review_count,
+        min_price: vendor.min_price,
+        max_price: vendor.max_price,
+        is_verified: vendor.is_verified,
+        category: vendor.category,
+        city: vendor.city,
+      });
+    }
+  };
 
   useEffect(() => {
     fetchFeaturedVendors();
@@ -168,8 +193,12 @@ export function FeaturedVendors() {
                     {vendor.is_verified && <Badge className="bg-accent text-accent-foreground">Verified</Badge>}
                     {vendor.category && <Badge variant="secondary">{vendor.category.name}</Badge>}
                   </div>
-                  <button className="absolute top-3 right-3 p-2 rounded-full bg-white/90 hover:bg-white hover:scale-110 transition-all">
-                    <Heart className="h-4 w-4 text-primary" />
+                  <button
+                    onClick={(e) => toggleCompare(e, vendor)}
+                    className={`absolute top-3 right-3 p-2 rounded-full transition-all hover:scale-110 ${has(vendor.id) ? 'bg-primary text-primary-foreground' : 'bg-white/90 hover:bg-white text-primary'}`}
+                    aria-label={has(vendor.id) ? 'Remove from compare' : 'Add to compare'}
+                  >
+                    {has(vendor.id) ? <Check className="h-4 w-4" /> : <GitCompareArrows className="h-4 w-4" />}
                   </button>
                   <div className="absolute bottom-3 right-3">
                     <Badge className="bg-white/90 text-foreground font-semibold">{formatPrice(vendor.min_price, vendor.max_price)}</Badge>
@@ -197,11 +226,6 @@ export function FeaturedVendors() {
           ))}
         </div>
 
-        <div className="text-center mt-10">
-          <Button asChild size="lg" variant="outline" className="hover:scale-105 transition-transform">
-            <Link to="/vendors" className="gap-2">View All Vendors<ArrowRight className="h-4 w-4" /></Link>
-          </Button>
-        </div>
       </div>
     </section>
   );

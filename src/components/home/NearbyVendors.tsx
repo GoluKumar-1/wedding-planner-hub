@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Star, Navigation, Loader2, X } from 'lucide-react';
+import { MapPin, Star, Navigation, Loader2, X, GitCompareArrows, Check } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
+import { useCompare } from '@/hooks/useCompare';
 
 interface Vendor {
   id: string;
@@ -15,6 +16,8 @@ interface Vendor {
   rating: number | null;
   review_count: number | null;
   min_price: number | null;
+  max_price: number | null;
+  is_verified: boolean | null;
   category: { name: string } | null;
   city: { name: string } | null;
 }
@@ -27,6 +30,30 @@ export function NearbyVendors() {
   const [cityName, setCityName] = useState<string>('');
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [dismissed, setDismissed] = useState(false);
+  const { add, remove, has } = useCompare();
+
+  const toggleCompare = (e: React.MouseEvent, vendor: Vendor) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (has(vendor.id)) {
+      remove(vendor.id);
+    } else {
+      add({
+        id: vendor.id,
+        business_name: vendor.business_name,
+        slug: vendor.slug,
+        cover_image_url: vendor.cover_image_url,
+        logo_url: vendor.logo_url,
+        rating: vendor.rating || 0,
+        review_count: vendor.review_count || 0,
+        min_price: vendor.min_price,
+        max_price: vendor.max_price,
+        is_verified: !!vendor.is_verified,
+        category: vendor.category,
+        city: vendor.city,
+      });
+    }
+  };
 
   useEffect(() => {
     if (sessionStorage.getItem(DISMISS_KEY)) {
@@ -90,7 +117,7 @@ export function NearbyVendors() {
 
     let query = supabase
       .from('vendors')
-      .select('id, business_name, slug, cover_image_url, logo_url, rating, review_count, min_price, category:categories(name), city:cities(name)')
+      .select('id, business_name, slug, cover_image_url, logo_url, rating, review_count, min_price, max_price, is_verified, category:categories(name), city:cities(name)')
       .eq('is_active', true)
       .eq('is_approved', true)
       .order('rating', { ascending: false })
@@ -156,6 +183,13 @@ export function NearbyVendors() {
                         {vendor.rating.toFixed(1)}
                       </div>
                     )}
+                    <button
+                      onClick={(e) => toggleCompare(e, vendor)}
+                      className={`absolute top-3 left-3 p-2 rounded-full transition-all hover:scale-110 ${has(vendor.id) ? 'bg-primary text-primary-foreground' : 'bg-background/90 hover:bg-background text-primary'}`}
+                      aria-label={has(vendor.id) ? 'Remove from compare' : 'Add to compare'}
+                    >
+                      {has(vendor.id) ? <Check className="h-3.5 w-3.5" /> : <GitCompareArrows className="h-3.5 w-3.5" />}
+                    </button>
                   </div>
                   <CardContent className="p-4 space-y-2">
                     <h3 className="font-semibold line-clamp-1 group-hover:text-primary transition-colors">
