@@ -30,6 +30,30 @@ export function NearbyVendors() {
   const [cityName, setCityName] = useState<string>('');
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [dismissed, setDismissed] = useState(false);
+  const { add, remove, has } = useCompare();
+
+  const toggleCompare = (e: React.MouseEvent, vendor: Vendor) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (has(vendor.id)) {
+      remove(vendor.id);
+    } else {
+      add({
+        id: vendor.id,
+        business_name: vendor.business_name,
+        slug: vendor.slug,
+        cover_image_url: vendor.cover_image_url,
+        logo_url: vendor.logo_url,
+        rating: vendor.rating || 0,
+        review_count: vendor.review_count || 0,
+        min_price: vendor.min_price,
+        max_price: vendor.max_price,
+        is_verified: !!vendor.is_verified,
+        category: vendor.category,
+        city: vendor.city,
+      });
+    }
+  };
 
   useEffect(() => {
     if (sessionStorage.getItem(DISMISS_KEY)) {
