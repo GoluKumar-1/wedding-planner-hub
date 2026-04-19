@@ -183,6 +183,13 @@ export function NearbyVendors() {
                         {vendor.rating.toFixed(1)}
                       </div>
                     )}
+                    <button
+                      onClick={(e) => toggleCompare(e, vendor)}
+                      className={`absolute top-3 left-3 p-2 rounded-full transition-all hover:scale-110 ${has(vendor.id) ? 'bg-primary text-primary-foreground' : 'bg-background/90 hover:bg-background text-primary'}`}
+                      aria-label={has(vendor.id) ? 'Remove from compare' : 'Add to compare'}
+                    >
+                      {has(vendor.id) ? <Check className="h-3.5 w-3.5" /> : <GitCompareArrows className="h-3.5 w-3.5" />}
+                    </button>
                   </div>
                   <CardContent className="p-4 space-y-2">
                     <h3 className="font-semibold line-clamp-1 group-hover:text-primary transition-colors">
