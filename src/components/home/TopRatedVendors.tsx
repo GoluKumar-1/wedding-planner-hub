@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, Crown, ArrowRight, MapPin } from 'lucide-react';
+import { Star, Crown, MapPin } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useScrollReveal, useStaggerReveal } from '@/hooks/useScrollReveal';
 
@@ -137,14 +136,6 @@ export function TopRatedVendors() {
               </Card>
             </Link>
           ))}
-        </div>
-
-        <div className="text-center mt-10">
-          <Button asChild variant="outline" size="lg" className="gap-2">
-            <Link to="/vendors">
-              View All Vendors <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Button>
         </div>
       </div>
     </section>
