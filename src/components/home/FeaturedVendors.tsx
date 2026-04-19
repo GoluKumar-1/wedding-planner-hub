@@ -29,6 +29,30 @@ export function FeaturedVendors() {
   const [loading, setLoading] = useState(true);
   const { ref: headerRef, isVisible: headerVisible } = useScrollReveal();
   const { ref: gridRef, getDelay } = useStaggerReveal(8);
+  const { add, remove, has } = useCompare();
+
+  const toggleCompare = (e: React.MouseEvent, vendor: Vendor) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (has(vendor.id)) {
+      remove(vendor.id);
+    } else {
+      add({
+        id: vendor.id,
+        business_name: vendor.business_name,
+        slug: vendor.slug,
+        cover_image_url: vendor.cover_image_url,
+        logo_url: vendor.logo_url,
+        rating: vendor.rating,
+        review_count: vendor.review_count,
+        min_price: vendor.min_price,
+        max_price: vendor.max_price,
+        is_verified: vendor.is_verified,
+        category: vendor.category,
+        city: vendor.city,
+      });
+    }
+  };
 
   useEffect(() => {
     fetchFeaturedVendors();
