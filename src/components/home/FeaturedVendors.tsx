@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, MapPin, Heart, ArrowRight } from 'lucide-react';
+import { Star, MapPin, Heart, GitCompareArrows, Check } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useScrollReveal, useStaggerReveal } from '@/hooks/useScrollReveal';
+import { useCompare } from '@/hooks/useCompare';
 
 interface Vendor {
   id: string;
@@ -197,12 +198,10 @@ export function FeaturedVendors() {
           ))}
         </div>
 
-        <div className="text-center mt-10">
-          <Button asChild size="lg" variant="outline" className="hover:scale-105 transition-transform">
-            <Link to="/vendors" className="gap-2">View All Vendors<ArrowRight className="h-4 w-4" /></Link>
-          </Button>
-        </div>
       </div>
+    </section>
+  );
+}
     </section>
   );
 }
