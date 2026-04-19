@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { Filter, Search, MapPin, Star, Heart, Grid, List, SlidersHorizontal } from 'lucide-react';
+import { Filter, Search, MapPin, Star, Heart, Grid, List, SlidersHorizontal, GitCompareArrows, Check } from 'lucide-react';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Slider } from '@/components/ui/slider';
 import { supabase } from '@/integrations/supabase/client';
+import { useCompare } from '@/hooks/useCompare';
 
 interface Vendor {
   id: string;
@@ -46,6 +47,7 @@ export default function Vendors() {
   const [cities, setCities] = useState<City[]>([]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const { add, remove, has } = useCompare();
   
   // Filters
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
