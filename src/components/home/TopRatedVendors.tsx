@@ -138,14 +138,6 @@ export function TopRatedVendors() {
             </Link>
           ))}
         </div>
-
-        <div className="text-center mt-10">
-          <Button asChild variant="outline" size="lg" className="gap-2">
-            <Link to="/vendors">
-              View All Vendors <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Button>
-        </div>
       </div>
     </section>
   );

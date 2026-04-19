@@ -121,16 +121,6 @@ export function CategoriesSection() {
             );
           })}
         </div>
-
-        <div className="text-center mt-8">
-          <Link
-            to="/categories"
-            className="inline-flex items-center gap-2 text-primary font-medium hover:gap-3 transition-all animated-underline"
-          >
-            View All Categories
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
       </div>
     </section>
   );
