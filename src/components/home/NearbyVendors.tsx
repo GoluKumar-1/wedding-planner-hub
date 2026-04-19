@@ -16,6 +16,8 @@ interface Vendor {
   rating: number | null;
   review_count: number | null;
   min_price: number | null;
+  max_price: number | null;
+  is_verified: boolean | null;
   category: { name: string } | null;
   city: { name: string } | null;
 }
@@ -91,7 +93,7 @@ export function NearbyVendors() {
 
     let query = supabase
       .from('vendors')
-      .select('id, business_name, slug, cover_image_url, logo_url, rating, review_count, min_price, category:categories(name), city:cities(name)')
+      .select('id, business_name, slug, cover_image_url, logo_url, rating, review_count, min_price, max_price, is_verified, category:categories(name), city:cities(name)')
       .eq('is_active', true)
       .eq('is_approved', true)
       .order('rating', { ascending: false })
