@@ -91,11 +91,22 @@ export function BookingHistory() {
         .select('booking_id')
         .in('booking_id', bookingIds);
 
+      const { data: txData } = await supabase
+        .from('payment_transactions')
+        .select('booking_id, status, created_at')
+        .in('booking_id', bookingIds)
+        .order('created_at', { ascending: false });
+
       const reviewedBookingIds = new Set(reviewsData?.map((r) => r.booking_id) || []);
+      const latestTxByBooking = new Map<string, string>();
+      (txData || []).forEach((t) => {
+        if (!latestTxByBooking.has(t.booking_id)) latestTxByBooking.set(t.booking_id, t.status);
+      });
 
       return bookingsData.map((booking) => ({
         ...booking,
         has_review: reviewedBookingIds.has(booking.id),
+        last_payment_failed: latestTxByBooking.get(booking.id) === 'failed',
       })) as Booking[];
     },
     enabled: !!user?.id,
