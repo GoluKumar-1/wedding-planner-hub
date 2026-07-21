@@ -28,6 +28,7 @@ import { Calendar, MapPin, Users, Package, Clock, XCircle, Star, CreditCard } fr
 import { format } from 'date-fns';
 import { ReviewForm } from '@/components/reviews/ReviewForm';
 import { PaymentStep } from '@/components/booking/PaymentStep';
+import { PaymentStatusTracker } from '@/components/booking/PaymentStatusTracker';
 
 interface Booking {
   id: string;
@@ -52,6 +53,7 @@ interface Booking {
     price: number;
   } | null;
   has_review?: boolean;
+  last_payment_failed?: boolean;
 }
 
 interface ReviewTarget {
@@ -89,11 +91,22 @@ export function BookingHistory() {
         .select('booking_id')
         .in('booking_id', bookingIds);
 
+      const { data: txData } = await supabase
+        .from('payment_transactions')
+        .select('booking_id, status, created_at')
+        .in('booking_id', bookingIds)
+        .order('created_at', { ascending: false });
+
       const reviewedBookingIds = new Set(reviewsData?.map((r) => r.booking_id) || []);
+      const latestTxByBooking = new Map<string, string>();
+      (txData || []).forEach((t) => {
+        if (!latestTxByBooking.has(t.booking_id)) latestTxByBooking.set(t.booking_id, t.status);
+      });
 
       return bookingsData.map((booking) => ({
         ...booking,
         has_review: reviewedBookingIds.has(booking.id),
+        last_payment_failed: latestTxByBooking.get(booking.id) === 'failed',
       })) as Booking[];
     },
     enabled: !!user?.id,
@@ -195,6 +208,12 @@ export function BookingHistory() {
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
+            <PaymentStatusTracker
+              bookingStatus={booking.status}
+              paymentStatus={booking.payment_status}
+              lastPaymentFailed={booking.last_payment_failed}
+              onRetry={() => setPaymentBooking(booking)}
+            />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="flex items-center gap-2 text-sm">
                 <Calendar className="h-4 w-4 text-muted-foreground" />
