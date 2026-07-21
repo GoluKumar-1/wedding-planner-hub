@@ -28,6 +28,7 @@ import { Calendar, MapPin, Users, Package, Clock, XCircle, Star, CreditCard } fr
 import { format } from 'date-fns';
 import { ReviewForm } from '@/components/reviews/ReviewForm';
 import { PaymentStep } from '@/components/booking/PaymentStep';
+import { PaymentStatusTracker } from '@/components/booking/PaymentStatusTracker';
 
 interface Booking {
   id: string;
