@@ -53,6 +53,7 @@ interface Booking {
     price: number;
   } | null;
   has_review?: boolean;
+  last_payment_failed?: boolean;
 }
 
 interface ReviewTarget {
