@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
-import { BarChart3, Users, Store, Shield, FileText, UserCircle, MapPin, Image, Layers, ClipboardList, IndianRupee, Crown } from 'lucide-react';
+import { BarChart3, Users, Store, Shield, FileText, UserCircle, MapPin, Image, Layers, ClipboardList, IndianRupee, Crown, Webhook } from 'lucide-react';
+import { WebhookEvents } from '@/components/admin/WebhookEvents';
 import { AdminAnalytics } from '@/components/admin/AdminAnalytics';
 import { VendorApprovals } from '@/components/admin/VendorApprovals';
 import { UserManagement } from '@/components/admin/UserManagement';
@@ -103,6 +104,10 @@ export default function Admin() {
               <Layers className="h-4 w-4" />
               <span className="hidden sm:inline">Coupons</span>
             </TabsTrigger>
+            <TabsTrigger value="webhooks" className="flex items-center gap-2">
+              <Webhook className="h-4 w-4" />
+              <span className="hidden sm:inline">Webhooks</span>
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="analytics"><AdminAnalytics /></TabsContent>
@@ -117,6 +122,7 @@ export default function Admin() {
           <TabsContent value="subscriptions"><SubscriptionManagement /></TabsContent>
           <TabsContent value="team"><TeamManagement /></TabsContent>
           <TabsContent value="coupons"><CouponManagement /></TabsContent>
+          <TabsContent value="webhooks"><WebhookEvents /></TabsContent>
         </Tabs>
       </div>
     </Layout>

@@ -139,23 +139,7 @@ export function FeaturedVendors() {
     );
   }
 
-  if (vendors.length === 0) {
-    return (
-      <section className="py-20">
-        <div className="container">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <p className="text-primary font-medium tracking-wider uppercase text-sm mb-2">Top Rated</p>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-4">Featured Vendors</h2>
-            <p className="text-muted-foreground">Handpicked wedding professionals trusted by thousands of happy couples.</p>
-          </div>
-          <div className="text-center py-12">
-            <p className="text-muted-foreground">Featured vendors coming soon!</p>
-            <Button asChild className="mt-4"><Link to="/become-vendor">Become a Vendor</Link></Button>
-          </div>
-        </div>
-      </section>
-    );
-  }
+  if (vendors.length === 0) return null;
 
   return (
     <section className="py-20">

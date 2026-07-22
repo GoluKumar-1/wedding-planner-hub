@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -111,6 +111,26 @@ export function BookingHistory() {
     },
     enabled: !!user?.id,
   });
+
+  // Real-time: refresh booking cards the moment webhook reconciliation
+  // updates the booking or a new payment_transaction row lands.
+  useEffect(() => {
+    if (!user?.id) return;
+    const channel = supabase
+      .channel(`customer-bookings-${user.id}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'bookings', filter: `customer_id=eq.${user.id}` },
+        () => queryClient.invalidateQueries({ queryKey: ['customer-bookings', user.id] }),
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'payment_transactions', filter: `customer_id=eq.${user.id}` },
+        () => queryClient.invalidateQueries({ queryKey: ['customer-bookings', user.id] }),
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [user?.id, queryClient]);
 
   const cancelMutation = useMutation({
     mutationFn: async (bookingId: string) => {

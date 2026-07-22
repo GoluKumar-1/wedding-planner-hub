@@ -351,6 +351,76 @@ serve(async (req) => {
       });
     }
 
+    if (action === "reconcile-stuck") {
+      // Scan bookings/transactions that never reached a terminal payment
+      // status and ask Razorpay for the truth, then update our records.
+      // Safe to run repeatedly (idempotent).
+      const cutoff = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+
+      const { data: stuckTxns } = await supabase
+        .from("payment_transactions")
+        .select("id, booking_id, razorpay_order_id, razorpay_payment_id, status, payment_type, customer_id, vendor_id, net_vendor_amount")
+        .not("razorpay_order_id", "is", null)
+        .in("status", ["pending", "processing"])
+        .lt("created_at", cutoff)
+        .limit(100);
+
+      // Also pull bookings still confirmed+unpaid past cutoff (no txn row yet)
+      const { data: stuckBookings } = await supabase
+        .from("bookings")
+        .select("id, customer_id, vendor_id, payment_status, status")
+        .eq("payment_status", "unpaid")
+        .in("status", ["pending", "confirmed"])
+        .lt("created_at", cutoff)
+        .limit(100);
+
+      let updated = 0;
+      const scanned = (stuckTxns?.length || 0) + (stuckBookings?.length || 0);
+
+      const reconcileByOrder = async (orderId: string, txn?: any) => {
+        const res = await fetch(`https://api.razorpay.com/v1/orders/${orderId}/payments`, {
+          headers: { Authorization: razorpayAuth() },
+        });
+        const json = await res.json();
+        const payments: any[] = json.items || [];
+        const captured = payments.find((p) => p.status === "captured");
+        const failed = payments.find((p) => p.status === "failed");
+
+        if (captured) {
+          if (txn) {
+            await supabase.from("payment_transactions").update({
+              status: "completed",
+              razorpay_payment_id: captured.id,
+            }).eq("id", txn.id);
+          }
+          const bookingId = txn?.booking_id || captured.notes?.bookingId;
+          if (bookingId) {
+            await supabase.from("bookings").update({
+              status: "confirmed",
+              payment_status: (txn?.payment_type || captured.notes?.paymentType) === "advance" ? "partial" : "paid",
+            }).eq("id", bookingId);
+          }
+          updated++;
+        } else if (failed) {
+          if (txn) {
+            await supabase.from("payment_transactions").update({
+              status: "failed",
+              razorpay_payment_id: failed.id,
+            }).eq("id", txn.id);
+            updated++;
+          }
+        }
+      };
+
+      for (const t of stuckTxns || []) {
+        try { await reconcileByOrder(t.razorpay_order_id!, t); } catch (e) { console.error("recon txn", t.id, e); }
+      }
+
+      return new Response(JSON.stringify({ ok: true, scanned, updated }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     throw new Error("Invalid action");
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Unknown error';
