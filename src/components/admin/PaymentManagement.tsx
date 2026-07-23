@@ -49,6 +49,26 @@ export function PaymentManagement() {
     },
   });
 
+  useEffect(() => {
+    const ch = supabase
+      .channel('admin-payments-realtime')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'payment_transactions' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-payments'] });
+        toast({ title: 'Payment updated', description: 'Transactions refreshed live.' });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'payout_requests' }, (payload) => {
+        queryClient.invalidateQueries({ queryKey: ['admin-payouts'] });
+        if (payload.eventType === 'INSERT') {
+          toast({ title: 'New payout request', description: 'A vendor requested a payout.' });
+        }
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-payments'] });
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [queryClient, toast]);
+
   const getCustomerName = (id: string) => profiles?.find((p: any) => p.user_id === id)?.full_name || 'Unknown';
 
   const totalRevenue = transactions?.reduce((s: number, t: any) => s + (t.admin_earnings || 0), 0) || 0;
