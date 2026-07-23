@@ -214,69 +214,140 @@ export function PaymentManagement() {
           <Card>
             <CardHeader>
               <CardTitle>All Transactions</CardTitle>
+              <CardDescription>{filteredTransactions.length} of {transactions?.length || 0} shown</CardDescription>
             </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                     <TableHead>Date</TableHead>
-                    <TableHead>Customer</TableHead>
-                    <TableHead>Vendor</TableHead>
-                    <TableHead>Event</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead>Platform Fee</TableHead>
-                    <TableHead>GST</TableHead>
-                    <TableHead>Vendor Share</TableHead>
-                    <TableHead>Admin Earn</TableHead>
-                    <TableHead>Method</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Razorpay ID</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {transactions?.map((t: any) => (
-                    <TableRow key={t.id}>
-                      <TableCell>{new Date(t.created_at).toLocaleDateString('en-IN')}</TableCell>
-                      <TableCell>{getCustomerName(t.customer_id)}</TableCell>
-                      <TableCell>{(t.vendor as any)?.business_name || 'N/A'}</TableCell>
-                      <TableCell className="text-xs">{(t.booking as any)?.event_type || '-'}<br/>{(t.booking as any)?.event_date ? new Date((t.booking as any).event_date).toLocaleDateString('en-IN') : ''}</TableCell>
-                      <TableCell className="font-medium">{fmt(t.amount)}</TableCell>
-                      <TableCell className="text-muted-foreground">{fmt(t.platform_fee)}</TableCell>
-                      <TableCell className="text-muted-foreground">{fmt(t.gst_fee)}</TableCell>
-                      <TableCell className="text-blue-600">{fmt(t.net_vendor_amount)}</TableCell>
-                      <TableCell className="text-green-600 font-medium">{fmt(t.admin_earnings)}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className="capitalize">{t.payment_method}</Badge>
-                      </TableCell>
-                      <TableCell className="capitalize text-xs">{t.payment_type}</TableCell>
-                      <TableCell className="text-xs font-mono">{t.razorpay_payment_id || '-'}</TableCell>
-                      <TableCell>
-                        <Badge variant={t.status === 'completed' ? 'default' : t.status === 'refunded' ? 'destructive' : 'secondary'} className="capitalize">
-                          {t.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex gap-1">
-                          {t.status === 'completed' && !t.is_refunded && (
-                            <>
-                              <Button size="sm" variant="outline" onClick={() => releasePayment.mutate(t.booking_id)}>
-                                <CheckCircle className="h-3 w-3 mr-1" />Release
-                              </Button>
-                              <Button size="sm" variant="destructive" onClick={() => processRefund.mutate({ bookingId: t.booking_id, percent: 100, reason: 'Admin refund' })}>
-                                <XCircle className="h-3 w-3 mr-1" />Refund
-                              </Button>
-                            </>
-                          )}
-                        </div>
-                      </TableCell>
+            <CardContent className="space-y-4">
+              {/* Filters bar */}
+              <div className="flex flex-wrap gap-2 items-center">
+                <div className="relative flex-1 min-w-[220px]">
+                  <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search booking / order / payment ID, customer, vendor..."
+                    className="pl-8"
+                  />
+                </div>
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger className="w-[150px]"><SelectValue placeholder="Status" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All statuses</SelectItem>
+                    <SelectItem value="pending">Pending</SelectItem>
+                    <SelectItem value="processing">Processing</SelectItem>
+                    <SelectItem value="completed">Completed</SelectItem>
+                    <SelectItem value="failed">Failed</SelectItem>
+                    <SelectItem value="refunded">Refunded</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select value={vendorFilter} onValueChange={setVendorFilter}>
+                  <SelectTrigger className="w-[180px]"><SelectValue placeholder="Vendor" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All vendors</SelectItem>
+                    {vendorOptions.map(v => (
+                      <SelectItem key={v.id} value={v.id}>{v.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="outline" className={cn('justify-start text-left font-normal', !dateRange && 'text-muted-foreground')}>
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {dateRange?.from ? (
+                        dateRange.to
+                          ? `${format(dateRange.from, 'dd MMM')} – ${format(dateRange.to, 'dd MMM yyyy')}`
+                          : format(dateRange.from, 'dd MMM yyyy')
+                      ) : 'Date range'}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar mode="range" selected={dateRange} onSelect={setDateRange} numberOfMonths={2} className={cn('p-3 pointer-events-auto')} />
+                  </PopoverContent>
+                </Popover>
+                {(search || statusFilter !== 'all' || vendorFilter !== 'all' || dateRange) && (
+                  <Button variant="ghost" size="sm" onClick={() => { setSearch(''); setStatusFilter('all'); setVendorFilter('all'); setDateRange(undefined); }}>
+                    <X className="h-4 w-4 mr-1" /> Clear
+                  </Button>
+                )}
+              </div>
+
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      {[
+                        { key: 'created_at', label: 'Date' },
+                        { key: 'customer_id', label: 'Customer' },
+                        { key: 'vendor_id', label: 'Vendor' },
+                        { key: 'amount', label: 'Amount' },
+                        { key: 'admin_earnings', label: 'Admin Earn' },
+                        { key: 'payment_method', label: 'Method' },
+                        { key: 'razorpay_order_id', label: 'Order ID' },
+                        { key: 'razorpay_payment_id', label: 'Payment ID' },
+                        { key: 'status', label: 'Status' },
+                      ].map(col => (
+                        <TableHead key={col.key}>
+                          <button className="inline-flex items-center gap-1 hover:text-foreground" onClick={() => toggleSort(col.key)}>
+                            {col.label}
+                            <ArrowUpDown className={`h-3 w-3 ${sortKey === col.key ? 'text-primary' : 'opacity-50'}`} />
+                          </button>
+                        </TableHead>
+                      ))}
+                      <TableHead>Actions</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredTransactions.map((t: any) => (
+                      <TableRow
+                        key={t.id}
+                        className="cursor-pointer hover:bg-muted/50"
+                        onClick={() => { setSelectedTx(t); setDrawerOpen(true); }}
+                      >
+                        <TableCell>{new Date(t.created_at).toLocaleDateString('en-IN')}</TableCell>
+                        <TableCell>{getCustomerName(t.customer_id)}</TableCell>
+                        <TableCell>{(t.vendor as any)?.business_name || 'N/A'}</TableCell>
+                        <TableCell className="font-medium">{fmt(t.amount)}</TableCell>
+                        <TableCell className="text-green-600 font-medium">{fmt(t.admin_earnings)}</TableCell>
+                        <TableCell><Badge variant="outline" className="capitalize">{t.payment_method || '-'}</Badge></TableCell>
+                        <TableCell className="text-xs font-mono max-w-[140px] truncate">{t.razorpay_order_id || '-'}</TableCell>
+                        <TableCell className="text-xs font-mono max-w-[140px] truncate">{t.razorpay_payment_id || '-'}</TableCell>
+                        <TableCell>
+                          <Badge variant={t.status === 'completed' ? 'default' : t.status === 'refunded' ? 'destructive' : 'secondary'} className="capitalize">
+                            {t.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell onClick={(e) => e.stopPropagation()}>
+                          <div className="flex gap-1">
+                            {t.status === 'completed' && !t.is_refunded && (
+                              <>
+                                <Button size="sm" variant="outline" onClick={() => releasePayment.mutate(t.booking_id)}>
+                                  <CheckCircle className="h-3 w-3 mr-1" />Release
+                                </Button>
+                                <Button size="sm" variant="destructive" onClick={() => processRefund.mutate({ bookingId: t.booking_id, percent: 100, reason: 'Admin refund' })}>
+                                  <XCircle className="h-3 w-3 mr-1" />Refund
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                    {filteredTransactions.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={10} className="text-center py-8 text-muted-foreground">No transactions match your filters</TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
             </CardContent>
           </Card>
+
+          <TransactionDetailDrawer
+            transaction={selectedTx}
+            open={drawerOpen}
+            onOpenChange={setDrawerOpen}
+            customerName={selectedTx ? getCustomerName(selectedTx.customer_id) : undefined}
+          />
         </TabsContent>
 
         <TabsContent value="payouts">
