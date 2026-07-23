@@ -22,11 +22,21 @@ export function PaymentManagement() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  // Filters / sort / drawer state
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [vendorFilter, setVendorFilter] = useState<string>('all');
+  const [dateRange, setDateRange] = useState<DateRange | undefined>();
+  const [sortKey, setSortKey] = useState<string>('created_at');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+  const [selectedTx, setSelectedTx] = useState<any | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
   const { data: transactions, isLoading } = useQuery({
     queryKey: ['admin-payments'],
     queryFn: async () => {
       const { data } = await supabase.from('payment_transactions').select(`
-        *, vendor:vendors(business_name), booking:bookings(event_date, event_type)
+        *, vendor:vendors(id, business_name), booking:bookings(event_date, event_type)
       `).order('created_at', { ascending: false });
       return data || [];
     },
