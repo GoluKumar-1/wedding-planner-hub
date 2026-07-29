@@ -260,7 +260,10 @@ export function PaymentManagement() {
           <Card>
             <CardHeader>
               <CardTitle>All Transactions</CardTitle>
-              <CardDescription>{filteredTransactions.length} of {transactions?.length || 0} shown</CardDescription>
+              <CardDescription>
+                {totalCount === 0 ? 'No transactions' : `Showing ${page * PAGE_SIZE + 1}–${Math.min((page + 1) * PAGE_SIZE, totalCount)} of ${totalCount}`}
+                {isFetching && ' · updating…'}
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {/* Filters bar */}
