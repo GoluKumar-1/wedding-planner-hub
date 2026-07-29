@@ -151,48 +151,15 @@ export function PaymentManagement() {
 
   const getCustomerName = (id: string) => profiles?.find((p: any) => p.user_id === id)?.full_name || 'Unknown';
 
-  // Unique vendors for filter
-  const vendorOptions = useMemo(() => {
-    const map = new Map<string, string>();
-    transactions?.forEach((t: any) => {
-      const v = t.vendor;
-      if (v?.id) map.set(v.id, v.business_name || 'Vendor');
-    });
-    return Array.from(map, ([id, name]) => ({ id, name }));
-  }, [transactions]);
+  // Vendor filter options (all vendors, not just the current page)
+  const vendorOptions = useMemo(
+    () => (allVendors || []).map((v: any) => ({ id: v.id, name: v.business_name || 'Vendor' })),
+    [allVendors]
+  );
 
-  // Filter + sort
-  const filteredTransactions = useMemo(() => {
-    let list = transactions || [];
-    const q = search.trim().toLowerCase();
-    if (q) {
-      list = list.filter((t: any) =>
-        t.booking_id?.toLowerCase().includes(q) ||
-        t.razorpay_order_id?.toLowerCase().includes(q) ||
-        t.razorpay_payment_id?.toLowerCase().includes(q) ||
-        t.id?.toLowerCase().includes(q) ||
-        getCustomerName(t.customer_id)?.toLowerCase().includes(q) ||
-        (t.vendor as any)?.business_name?.toLowerCase().includes(q)
-      );
-    }
-    if (statusFilter !== 'all') list = list.filter((t: any) => t.status === statusFilter);
-    if (vendorFilter !== 'all') list = list.filter((t: any) => (t.vendor as any)?.id === vendorFilter);
-    if (dateRange?.from) {
-      const from = dateRange.from.getTime();
-      const to = (dateRange.to || dateRange.from).getTime() + 24 * 60 * 60 * 1000 - 1;
-      list = list.filter((t: any) => {
-        const c = new Date(t.created_at).getTime();
-        return c >= from && c <= to;
-      });
-    }
-    const sorted = [...list].sort((a: any, b: any) => {
-      const av = a[sortKey]; const bv = b[sortKey];
-      if (av == null) return 1; if (bv == null) return -1;
-      const cmp = typeof av === 'number' ? av - bv : String(av).localeCompare(String(bv));
-      return sortDir === 'asc' ? cmp : -cmp;
-    });
-    return sorted;
-  }, [transactions, search, statusFilter, vendorFilter, dateRange, sortKey, sortDir, profiles]);
+  // Rows are already filtered/sorted/paginated server-side
+  const filteredTransactions = transactions;
+
 
   const toggleSort = (key: string) => {
     if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
