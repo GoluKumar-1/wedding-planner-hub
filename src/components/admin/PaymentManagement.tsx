@@ -12,6 +12,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/useAuth';
+import { ShieldAlert } from 'lucide-react';
 import { IndianRupee, TrendingUp, AlertTriangle, CheckCircle, XCircle, RefreshCw, Search, ArrowUpDown, CalendarIcon, X } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { TransactionDetailDrawer } from './TransactionDetailDrawer';
