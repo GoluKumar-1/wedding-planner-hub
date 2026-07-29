@@ -58,6 +58,23 @@ export function VendorWallet({ vendorId }: VendorWalletProps) {
     },
   });
 
+  // Live wallet / payout updates
+  useEffect(() => {
+    const ch = supabase
+      .channel(`vendor-wallet-${vendorId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'vendor_wallets', filter: `vendor_id=eq.${vendorId}` }, () => {
+        queryClient.invalidateQueries({ queryKey: ['vendor-wallet', vendorId] });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'payout_requests', filter: `vendor_id=eq.${vendorId}` }, () => {
+        queryClient.invalidateQueries({ queryKey: ['vendor-payouts', vendorId] });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'wallet_transactions', filter: `vendor_id=eq.${vendorId}` }, () => {
+        queryClient.invalidateQueries({ queryKey: ['wallet-transactions', vendorId] });
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [vendorId, queryClient]);
+
   useEffect(() => {
     if (bankDetails) {
       setBankForm({
@@ -87,7 +104,8 @@ export function VendorWallet({ vendorId }: VendorWalletProps) {
   const requestWithdrawal = useMutation({
     mutationFn: async () => {
       const amount = parseFloat(withdrawAmount);
-      if (!amount || amount <= 0 || amount > (wallet?.balance || 0)) throw new Error('Invalid amount');
+      if (!amount || amount <= 0) throw new Error('Enter a valid amount');
+      if (amount > (wallet?.balance || 0)) throw new Error('Insufficient wallet balance');
       if (!bankDetails) throw new Error('Add bank details first');
       await supabase.from('payout_requests').insert({ vendor_id: vendorId, amount });
       // Deduct from balance

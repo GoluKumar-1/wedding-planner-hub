@@ -12,15 +12,21 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/useAuth';
+import { ShieldAlert } from 'lucide-react';
 import { IndianRupee, TrendingUp, AlertTriangle, CheckCircle, XCircle, RefreshCw, Search, ArrowUpDown, CalendarIcon, X } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { TransactionDetailDrawer } from './TransactionDetailDrawer';
 import { format } from 'date-fns';
 import type { DateRange } from 'react-day-picker';
 
+const PAGE_SIZE = 25;
+
 export function PaymentManagement() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { userRole, loading: authLoading } = useAuth();
+  const isAdmin = userRole === 'admin';
 
   // Filters / sort / drawer state
   const [search, setSearch] = useState('');
@@ -31,19 +37,79 @@ export function PaymentManagement() {
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [selectedTx, setSelectedTx] = useState<any | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [page, setPage] = useState(0);
 
-  const { data: transactions, isLoading } = useQuery({
-    queryKey: ['admin-payments'],
+  // Reset to first page whenever filters/sort change
+  useEffect(() => { setPage(0); }, [search, statusFilter, vendorFilter, dateRange, sortKey, sortDir]);
+
+  // Server-side paginated transactions
+  const { data: txPage, isLoading, isFetching } = useQuery({
+    queryKey: ['admin-payments', { search, statusFilter, vendorFilter, dateRange, sortKey, sortDir, page }],
+    enabled: isAdmin,
+    placeholderData: (prev) => prev,
     queryFn: async () => {
-      const { data } = await supabase.from('payment_transactions').select(`
-        *, vendor:vendors(id, business_name), booking:bookings(event_date, event_type)
-      `).order('created_at', { ascending: false });
+      let q = supabase
+        .from('payment_transactions')
+        .select(`*, vendor:vendors(id, business_name), booking:bookings(event_date, event_type)`, { count: 'exact' });
+
+      const term = search.trim();
+      if (term) {
+        const esc = term.replace(/[%,()]/g, '');
+        q = q.or(
+          [
+            `razorpay_order_id.ilike.%${esc}%`,
+            `razorpay_payment_id.ilike.%${esc}%`,
+            `payment_method.ilike.%${esc}%`,
+          ].join(',')
+        );
+      }
+      if (statusFilter !== 'all') q = q.eq('status', statusFilter);
+      if (vendorFilter !== 'all') q = q.eq('vendor_id', vendorFilter);
+      if (dateRange?.from) {
+        q = q.gte('created_at', new Date(dateRange.from.setHours(0, 0, 0, 0)).toISOString());
+        const to = new Date(dateRange.to || dateRange.from);
+        to.setHours(23, 59, 59, 999);
+        q = q.lte('created_at', to.toISOString());
+      }
+
+      const from = page * PAGE_SIZE;
+      const { data, count } = await q
+        .order(sortKey, { ascending: sortDir === 'asc' })
+        .range(from, from + PAGE_SIZE - 1);
+
+      return { rows: data || [], count: count || 0 };
+    },
+  });
+
+  const transactions = txPage?.rows || [];
+  const totalCount = txPage?.count || 0;
+  const pageCount = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+
+  // Lightweight aggregate query for summary cards (all rows, minimal columns)
+  const { data: totals } = useQuery({
+    queryKey: ['admin-payments-totals'],
+    enabled: isAdmin,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('payment_transactions')
+        .select('amount, admin_earnings, status, is_refunded, refund_amount');
       return data || [];
     },
   });
 
+  const { data: allVendors } = useQuery({
+    queryKey: ['admin-vendor-options'],
+    enabled: isAdmin,
+    queryFn: async () => {
+      const { data } = await supabase.from('vendors').select('id, business_name').order('business_name');
+      return data || [];
+    },
+  });
+
+
   const { data: payouts } = useQuery({
     queryKey: ['admin-payouts'],
+    enabled: isAdmin,
     queryFn: async () => {
       const { data } = await supabase.from('payout_requests').select(`*, vendor:vendors(business_name)`).order('created_at', { ascending: false });
       return data || [];
@@ -52,6 +118,7 @@ export function PaymentManagement() {
 
   const { data: profiles } = useQuery({
     queryKey: ['admin-profiles-for-payments'],
+    enabled: isAdmin,
     queryFn: async () => {
       const { data } = await supabase.from('profiles').select('user_id, full_name');
       return data || [];
@@ -60,6 +127,7 @@ export function PaymentManagement() {
 
   const { data: settings } = useQuery({
     queryKey: ['platform-settings'],
+    enabled: isAdmin,
     queryFn: async () => {
       const { data } = await supabase.from('platform_settings').select('*');
       return data || [];
@@ -71,6 +139,7 @@ export function PaymentManagement() {
       .channel('admin-payments-realtime')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'payment_transactions' }, () => {
         queryClient.invalidateQueries({ queryKey: ['admin-payments'] });
+        queryClient.invalidateQueries({ queryKey: ['admin-payments-totals'] });
         toast({ title: 'Payment updated', description: 'Transactions refreshed live.' });
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'payout_requests' }, (payload) => {
@@ -88,58 +157,25 @@ export function PaymentManagement() {
 
   const getCustomerName = (id: string) => profiles?.find((p: any) => p.user_id === id)?.full_name || 'Unknown';
 
-  // Unique vendors for filter
-  const vendorOptions = useMemo(() => {
-    const map = new Map<string, string>();
-    transactions?.forEach((t: any) => {
-      const v = t.vendor;
-      if (v?.id) map.set(v.id, v.business_name || 'Vendor');
-    });
-    return Array.from(map, ([id, name]) => ({ id, name }));
-  }, [transactions]);
+  // Vendor filter options (all vendors, not just the current page)
+  const vendorOptions = useMemo(
+    () => (allVendors || []).map((v: any) => ({ id: v.id, name: v.business_name || 'Vendor' })),
+    [allVendors]
+  );
 
-  // Filter + sort
-  const filteredTransactions = useMemo(() => {
-    let list = transactions || [];
-    const q = search.trim().toLowerCase();
-    if (q) {
-      list = list.filter((t: any) =>
-        t.booking_id?.toLowerCase().includes(q) ||
-        t.razorpay_order_id?.toLowerCase().includes(q) ||
-        t.razorpay_payment_id?.toLowerCase().includes(q) ||
-        t.id?.toLowerCase().includes(q) ||
-        getCustomerName(t.customer_id)?.toLowerCase().includes(q) ||
-        (t.vendor as any)?.business_name?.toLowerCase().includes(q)
-      );
-    }
-    if (statusFilter !== 'all') list = list.filter((t: any) => t.status === statusFilter);
-    if (vendorFilter !== 'all') list = list.filter((t: any) => (t.vendor as any)?.id === vendorFilter);
-    if (dateRange?.from) {
-      const from = dateRange.from.getTime();
-      const to = (dateRange.to || dateRange.from).getTime() + 24 * 60 * 60 * 1000 - 1;
-      list = list.filter((t: any) => {
-        const c = new Date(t.created_at).getTime();
-        return c >= from && c <= to;
-      });
-    }
-    const sorted = [...list].sort((a: any, b: any) => {
-      const av = a[sortKey]; const bv = b[sortKey];
-      if (av == null) return 1; if (bv == null) return -1;
-      const cmp = typeof av === 'number' ? av - bv : String(av).localeCompare(String(bv));
-      return sortDir === 'asc' ? cmp : -cmp;
-    });
-    return sorted;
-  }, [transactions, search, statusFilter, vendorFilter, dateRange, sortKey, sortDir, profiles]);
+  // Rows are already filtered/sorted/paginated server-side
+  const filteredTransactions = transactions;
+
 
   const toggleSort = (key: string) => {
     if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
     else { setSortKey(key); setSortDir('desc'); }
   };
 
-  const totalRevenue = transactions?.reduce((s: number, t: any) => s + (t.admin_earnings || 0), 0) || 0;
-  const totalCollected = transactions?.filter((t: any) => t.status === 'completed').reduce((s: number, t: any) => s + (t.amount || 0), 0) || 0;
+  const totalRevenue = totals?.reduce((s: number, t: any) => s + (t.admin_earnings || 0), 0) || 0;
+  const totalCollected = totals?.filter((t: any) => t.status === 'completed').reduce((s: number, t: any) => s + (t.amount || 0), 0) || 0;
   const pendingPayouts = payouts?.filter((p: any) => p.status === 'pending').reduce((s: number, p: any) => s + (p.amount || 0), 0) || 0;
-  const totalRefunded = transactions?.filter((t: any) => t.is_refunded).reduce((s: number, t: any) => s + (t.refund_amount || 0), 0) || 0;
+  const totalRefunded = totals?.filter((t: any) => t.is_refunded).reduce((s: number, t: any) => s + (t.refund_amount || 0), 0) || 0;
 
   const processRefund = useMutation({
     mutationFn: async ({ bookingId, percent, reason }: { bookingId: string; percent: number; reason: string }) => {
@@ -181,6 +217,20 @@ export function PaymentManagement() {
 
   const fmt = (n: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
 
+  // Role-based authorization: payments data + drawer are admin-only
+  if (authLoading) return <div className="space-y-4">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}</div>;
+  if (!isAdmin) {
+    return (
+      <Card>
+        <CardContent className="py-12 flex flex-col items-center text-center gap-2">
+          <ShieldAlert className="h-8 w-8 text-destructive" />
+          <p className="font-semibold">Access restricted</p>
+          <p className="text-sm text-muted-foreground">Only administrators can view payment transactions and details.</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
   if (isLoading) return <div className="space-y-4">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}</div>;
 
   return (
@@ -214,7 +264,10 @@ export function PaymentManagement() {
           <Card>
             <CardHeader>
               <CardTitle>All Transactions</CardTitle>
-              <CardDescription>{filteredTransactions.length} of {transactions?.length || 0} shown</CardDescription>
+              <CardDescription>
+                {totalCount === 0 ? 'No transactions' : `Showing ${page * PAGE_SIZE + 1}–${Math.min((page + 1) * PAGE_SIZE, totalCount)} of ${totalCount}`}
+                {isFetching && ' · updating…'}
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {/* Filters bar */}
@@ -338,6 +391,15 @@ export function PaymentManagement() {
                     )}
                   </TableBody>
                 </Table>
+              </div>
+
+              {/* Server-side pagination */}
+              <div className="flex items-center justify-between pt-2">
+                <p className="text-xs text-muted-foreground">Page {page + 1} of {pageCount}</p>
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" disabled={page === 0 || isFetching} onClick={() => setPage(p => Math.max(0, p - 1))}>Previous</Button>
+                  <Button variant="outline" size="sm" disabled={page + 1 >= pageCount || isFetching} onClick={() => setPage(p => p + 1)}>Next</Button>
+                </div>
               </div>
             </CardContent>
           </Card>
