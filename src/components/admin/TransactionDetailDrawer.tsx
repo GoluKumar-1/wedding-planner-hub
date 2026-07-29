@@ -18,10 +18,12 @@ const fmt = (n: number) => new Intl.NumberFormat('en-IN', { style: 'currency', c
 
 export function TransactionDetailDrawer({ transaction, open, onOpenChange, customerName }: Props) {
   const t = transaction;
+  const { userRole } = useAuth();
+  const isAdmin = userRole === 'admin';
 
   const { data: webhooks } = useQuery({
     queryKey: ['webhooks-for-tx', t?.razorpay_payment_id, t?.razorpay_order_id],
-    enabled: !!t && (!!t.razorpay_payment_id || !!t.razorpay_order_id),
+    enabled: isAdmin && !!t && (!!t.razorpay_payment_id || !!t.razorpay_order_id),
     queryFn: async () => {
       const { data } = await supabase
         .from('webhook_events')
@@ -39,7 +41,7 @@ export function TransactionDetailDrawer({ transaction, open, onOpenChange, custo
 
   const { data: booking } = useQuery({
     queryKey: ['booking-detail-tx', t?.booking_id],
-    enabled: !!t?.booking_id,
+    enabled: isAdmin && !!t?.booking_id,
     queryFn: async () => {
       const { data } = await supabase.from('bookings').select('*').eq('id', t.booking_id).maybeSingle();
       return data;
@@ -47,6 +49,21 @@ export function TransactionDetailDrawer({ transaction, open, onOpenChange, custo
   });
 
   if (!t) return null;
+
+  if (!isAdmin) {
+    return (
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent className="w-full sm:max-w-xl">
+          <SheetHeader>
+            <SheetTitle className="flex items-center gap-2">
+              <ShieldAlert className="h-5 w-5 text-destructive" /> Access restricted
+            </SheetTitle>
+            <SheetDescription>Only administrators can view transaction details.</SheetDescription>
+          </SheetHeader>
+        </SheetContent>
+      </Sheet>
+    );
+  }
 
   const timeline: Array<{ label: string; date?: string; state: 'done' | 'pending' | 'failed'; icon: any }> = [
     { label: 'Booking Requested', date: booking?.created_at, state: 'done', icon: Clock },
