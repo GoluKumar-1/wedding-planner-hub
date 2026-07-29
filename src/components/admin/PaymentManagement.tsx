@@ -213,6 +213,20 @@ export function PaymentManagement() {
 
   const fmt = (n: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
 
+  // Role-based authorization: payments data + drawer are admin-only
+  if (authLoading) return <div className="space-y-4">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}</div>;
+  if (!isAdmin) {
+    return (
+      <Card>
+        <CardContent className="py-12 flex flex-col items-center text-center gap-2">
+          <ShieldAlert className="h-8 w-8 text-destructive" />
+          <p className="font-semibold">Access restricted</p>
+          <p className="text-sm text-muted-foreground">Only administrators can view payment transactions and details.</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
   if (isLoading) return <div className="space-y-4">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}</div>;
 
   return (
