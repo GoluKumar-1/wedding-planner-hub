@@ -388,6 +388,15 @@ export function PaymentManagement() {
                   </TableBody>
                 </Table>
               </div>
+
+              {/* Server-side pagination */}
+              <div className="flex items-center justify-between pt-2">
+                <p className="text-xs text-muted-foreground">Page {page + 1} of {pageCount}</p>
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" disabled={page === 0 || isFetching} onClick={() => setPage(p => Math.max(0, p - 1))}>Previous</Button>
+                  <Button variant="outline" size="sm" disabled={page + 1 >= pageCount || isFetching} onClick={() => setPage(p => p + 1)}>Next</Button>
+                </div>
+              </div>
             </CardContent>
           </Card>
 
