@@ -4,7 +4,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { CheckCircle2, Clock, XCircle, RefreshCw, CreditCard, Receipt } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import { CheckCircle2, Clock, XCircle, RefreshCw, CreditCard, Receipt, ShieldAlert } from 'lucide-react';
 
 interface Props {
   transaction: any | null;
