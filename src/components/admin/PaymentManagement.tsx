@@ -166,10 +166,10 @@ export function PaymentManagement() {
     else { setSortKey(key); setSortDir('desc'); }
   };
 
-  const totalRevenue = transactions?.reduce((s: number, t: any) => s + (t.admin_earnings || 0), 0) || 0;
-  const totalCollected = transactions?.filter((t: any) => t.status === 'completed').reduce((s: number, t: any) => s + (t.amount || 0), 0) || 0;
+  const totalRevenue = totals?.reduce((s: number, t: any) => s + (t.admin_earnings || 0), 0) || 0;
+  const totalCollected = totals?.filter((t: any) => t.status === 'completed').reduce((s: number, t: any) => s + (t.amount || 0), 0) || 0;
   const pendingPayouts = payouts?.filter((p: any) => p.status === 'pending').reduce((s: number, p: any) => s + (p.amount || 0), 0) || 0;
-  const totalRefunded = transactions?.filter((t: any) => t.is_refunded).reduce((s: number, t: any) => s + (t.refund_amount || 0), 0) || 0;
+  const totalRefunded = totals?.filter((t: any) => t.is_refunded).reduce((s: number, t: any) => s + (t.refund_amount || 0), 0) || 0;
 
   const processRefund = useMutation({
     mutationFn: async ({ bookingId, percent, reason }: { bookingId: string; percent: number; reason: string }) => {
