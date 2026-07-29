@@ -109,6 +109,7 @@ export function PaymentManagement() {
 
   const { data: payouts } = useQuery({
     queryKey: ['admin-payouts'],
+    enabled: isAdmin,
     queryFn: async () => {
       const { data } = await supabase.from('payout_requests').select(`*, vendor:vendors(business_name)`).order('created_at', { ascending: false });
       return data || [];
@@ -117,6 +118,7 @@ export function PaymentManagement() {
 
   const { data: profiles } = useQuery({
     queryKey: ['admin-profiles-for-payments'],
+    enabled: isAdmin,
     queryFn: async () => {
       const { data } = await supabase.from('profiles').select('user_id, full_name');
       return data || [];
@@ -125,6 +127,7 @@ export function PaymentManagement() {
 
   const { data: settings } = useQuery({
     queryKey: ['platform-settings'],
+    enabled: isAdmin,
     queryFn: async () => {
       const { data } = await supabase.from('platform_settings').select('*');
       return data || [];
@@ -136,6 +139,7 @@ export function PaymentManagement() {
       .channel('admin-payments-realtime')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'payment_transactions' }, () => {
         queryClient.invalidateQueries({ queryKey: ['admin-payments'] });
+        queryClient.invalidateQueries({ queryKey: ['admin-payments-totals'] });
         toast({ title: 'Payment updated', description: 'Transactions refreshed live.' });
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'payout_requests' }, (payload) => {
