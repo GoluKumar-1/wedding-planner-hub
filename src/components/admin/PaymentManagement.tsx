@@ -18,9 +18,13 @@ import { TransactionDetailDrawer } from './TransactionDetailDrawer';
 import { format } from 'date-fns';
 import type { DateRange } from 'react-day-picker';
 
+const PAGE_SIZE = 25;
+
 export function PaymentManagement() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { userRole, loading: authLoading } = useAuth();
+  const isAdmin = userRole === 'admin';
 
   // Filters / sort / drawer state
   const [search, setSearch] = useState('');
@@ -31,16 +35,75 @@ export function PaymentManagement() {
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [selectedTx, setSelectedTx] = useState<any | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [page, setPage] = useState(0);
 
-  const { data: transactions, isLoading } = useQuery({
-    queryKey: ['admin-payments'],
+  // Reset to first page whenever filters/sort change
+  useEffect(() => { setPage(0); }, [search, statusFilter, vendorFilter, dateRange, sortKey, sortDir]);
+
+  // Server-side paginated transactions
+  const { data: txPage, isLoading, isFetching } = useQuery({
+    queryKey: ['admin-payments', { search, statusFilter, vendorFilter, dateRange, sortKey, sortDir, page }],
+    enabled: isAdmin,
+    placeholderData: (prev) => prev,
     queryFn: async () => {
-      const { data } = await supabase.from('payment_transactions').select(`
-        *, vendor:vendors(id, business_name), booking:bookings(event_date, event_type)
-      `).order('created_at', { ascending: false });
+      let q = supabase
+        .from('payment_transactions')
+        .select(`*, vendor:vendors(id, business_name), booking:bookings(event_date, event_type)`, { count: 'exact' });
+
+      const term = search.trim();
+      if (term) {
+        const esc = term.replace(/[%,()]/g, '');
+        q = q.or(
+          [
+            `razorpay_order_id.ilike.%${esc}%`,
+            `razorpay_payment_id.ilike.%${esc}%`,
+            `payment_method.ilike.%${esc}%`,
+          ].join(',')
+        );
+      }
+      if (statusFilter !== 'all') q = q.eq('status', statusFilter);
+      if (vendorFilter !== 'all') q = q.eq('vendor_id', vendorFilter);
+      if (dateRange?.from) {
+        q = q.gte('created_at', new Date(dateRange.from.setHours(0, 0, 0, 0)).toISOString());
+        const to = new Date(dateRange.to || dateRange.from);
+        to.setHours(23, 59, 59, 999);
+        q = q.lte('created_at', to.toISOString());
+      }
+
+      const from = page * PAGE_SIZE;
+      const { data, count } = await q
+        .order(sortKey, { ascending: sortDir === 'asc' })
+        .range(from, from + PAGE_SIZE - 1);
+
+      return { rows: data || [], count: count || 0 };
+    },
+  });
+
+  const transactions = txPage?.rows || [];
+  const totalCount = txPage?.count || 0;
+  const pageCount = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+
+  // Lightweight aggregate query for summary cards (all rows, minimal columns)
+  const { data: totals } = useQuery({
+    queryKey: ['admin-payments-totals'],
+    enabled: isAdmin,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('payment_transactions')
+        .select('amount, admin_earnings, status, is_refunded, refund_amount');
       return data || [];
     },
   });
+
+  const { data: allVendors } = useQuery({
+    queryKey: ['admin-vendor-options'],
+    enabled: isAdmin,
+    queryFn: async () => {
+      const { data } = await supabase.from('vendors').select('id, business_name').order('business_name');
+      return data || [];
+    },
+  });
+
 
   const { data: payouts } = useQuery({
     queryKey: ['admin-payouts'],
