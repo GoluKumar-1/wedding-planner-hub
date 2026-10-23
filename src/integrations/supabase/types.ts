@@ -1486,6 +1486,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      release_held_wallet_funds: { Args: never; Returns: number }
     }
     Enums: {
       app_role: "admin" | "vendor" | "customer"
