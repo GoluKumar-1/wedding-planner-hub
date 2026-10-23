@@ -1486,6 +1486,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      process_payout_request: {
+        Args: { p_notes?: string; p_payout_id: string; p_status: string }
+        Returns: undefined
+      }
       release_held_wallet_funds: { Args: never; Returns: number }
     }
     Enums: {
