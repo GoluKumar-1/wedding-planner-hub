@@ -207,6 +207,11 @@ serve(async (req) => {
 
       if (!txn) throw new Error("No completed payment found");
 
+      // Guard against double release
+      const { data: existingCredit } = await supabase.from("wallet_transactions")
+        .select("id").eq("booking_id", bookingId).eq("type", "credit").maybeSingle();
+      if (existingCredit) throw new Error("Payment already released for this booking");
+
       // Release to vendor wallet
       const { data: wallet } = await supabase.from("vendor_wallets").select("*").eq("vendor_id", txn.vendor_id).single();
 
