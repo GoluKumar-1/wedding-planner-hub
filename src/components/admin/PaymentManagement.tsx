@@ -450,7 +450,20 @@ export function PaymentManagement() {
                   {payouts?.map((p: any) => (
                     <TableRow key={p.id}>
                       <TableCell>{new Date(p.created_at).toLocaleDateString('en-IN')}</TableCell>
-                      <TableCell>{(p.vendor as any)?.business_name}</TableCell>
+                      <TableCell>
+                        <div className="font-medium">{(p.vendor as any)?.business_name}</div>
+                        {(() => {
+                          const bank = bankByVendor.get(p.vendor_id) as any;
+                          if (!bank) return <div className="text-xs text-destructive">No bank details on file</div>;
+                          return (
+                            <div className="text-xs text-muted-foreground mt-1 space-y-0.5">
+                              <div>{bank.account_holder_name} · {bank.bank_name}</div>
+                              <div>A/C {bank.account_number} · IFSC {bank.ifsc_code}</div>
+                              {bank.upi_id && <div>UPI: {bank.upi_id}</div>}
+                            </div>
+                          );
+                        })()}
+                      </TableCell>
                       <TableCell className="font-medium">{fmt(p.amount)}</TableCell>
                       <TableCell>
                         <Badge variant={p.status === 'completed' ? 'default' : p.status === 'rejected' ? 'destructive' : 'secondary'} className="capitalize">
