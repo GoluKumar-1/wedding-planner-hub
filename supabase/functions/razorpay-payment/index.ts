@@ -123,14 +123,15 @@ serve(async (req) => {
       // If online payment, hold funds for vendor
       if (paymentMethod !== "cod") {
         // Ensure vendor wallet exists
-        const { data: wallet } = await supabase.from("vendor_wallets").select("id").eq("vendor_id", vendorId).maybeSingle();
+        const { data: wallet } = await supabase.from("vendor_wallets").select("id, held_amount").eq("vendor_id", vendorId).maybeSingle();
         if (!wallet) {
-          await supabase.from("vendor_wallets").insert({ vendor_id: vendorId });
+          await supabase.from("vendor_wallets").insert({ vendor_id: vendorId, held_amount: netVendorAmount });
+        } else {
+          // Add held amount (accumulate across bookings)
+          await supabase.from("vendor_wallets").update({
+            held_amount: (wallet.held_amount || 0) + netVendorAmount,
+          }).eq("vendor_id", vendorId);
         }
-        // Add held amount
-        await supabase.from("vendor_wallets").update({
-          held_amount: netVendorAmount,
-        }).eq("vendor_id", vendorId);
 
         await supabase.from("wallet_transactions").insert({
           vendor_id: vendorId,
