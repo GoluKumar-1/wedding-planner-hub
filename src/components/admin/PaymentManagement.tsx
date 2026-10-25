@@ -216,17 +216,22 @@ export function PaymentManagement() {
 
   const approvePayout = useMutation({
     mutationFn: async ({ id, status, notes }: { id: string; status: string; notes?: string }) => {
-      const { error } = await supabase.rpc('process_payout_request', {
-        p_payout_id: id,
-        p_status: status,
-        p_notes: notes || null,
+      const { data, error } = await supabase.functions.invoke('process-payout', {
+        body: {
+          payoutId: id,
+          action: status === 'completed' ? 'approve' : 'reject',
+          notes,
+        },
       });
-      if (error) throw error;
+      if (error || data?.error) throw new Error(data?.error || 'Payout update failed');
+      return data;
     },
-    onSuccess: (_d, vars) => {
+    onSuccess: (data, vars) => {
       toast({
-        title: vars.status === 'completed' ? 'Payout approved' : 'Payout rejected',
-        description: vars.status === 'rejected' ? 'Amount returned to vendor wallet.' : undefined,
+        title: vars.status === 'completed' ? 'Payout sent to vendor bank' : 'Payout rejected',
+        description: vars.status === 'completed'
+          ? `Transfer initiated (Ref: ${data?.razorpayPayoutId || 'pending'})`
+          : 'Amount returned to vendor wallet.',
       });
       queryClient.invalidateQueries({ queryKey: ['admin-payouts'] });
     },
@@ -469,6 +474,9 @@ export function PaymentManagement() {
                         <Badge variant={p.status === 'completed' ? 'default' : p.status === 'rejected' ? 'destructive' : 'secondary'} className="capitalize">
                           {p.status}
                         </Badge>
+                        {p.razorpay_payout_id && (
+                          <div className="text-xs text-muted-foreground mt-1">Ref: {p.razorpay_payout_id}</div>
+                        )}
                       </TableCell>
                       <TableCell>
                         {p.status === 'pending' && (
