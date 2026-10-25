@@ -474,6 +474,9 @@ export function PaymentManagement() {
                         <Badge variant={p.status === 'completed' ? 'default' : p.status === 'rejected' ? 'destructive' : 'secondary'} className="capitalize">
                           {p.status}
                         </Badge>
+                        {p.razorpay_payout_id && (
+                          <div className="text-xs text-muted-foreground mt-1">Ref: {p.razorpay_payout_id}</div>
+                        )}
                       </TableCell>
                       <TableCell>
                         {p.status === 'pending' && (
