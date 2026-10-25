@@ -15,6 +15,13 @@
       "when": 1792790168403,
       "tag": "0001_process_payout_request_function",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792953967873,
+      "tag": "0002_add_razorpay_payout_fields",
+      "breakpoints": true
     }
   ]
 }

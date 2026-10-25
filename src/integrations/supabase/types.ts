@@ -781,6 +781,9 @@ export type Database = {
           created_at: string
           id: string
           processed_at: string | null
+          razorpay_contact_id: string | null
+          razorpay_fund_account_id: string | null
+          razorpay_payout_id: string | null
           status: string
           vendor_id: string
         }
@@ -790,6 +793,9 @@ export type Database = {
           created_at?: string
           id?: string
           processed_at?: string | null
+          razorpay_contact_id?: string | null
+          razorpay_fund_account_id?: string | null
+          razorpay_payout_id?: string | null
           status?: string
           vendor_id: string
         }
@@ -799,6 +805,9 @@ export type Database = {
           created_at?: string
           id?: string
           processed_at?: string | null
+          razorpay_contact_id?: string | null
+          razorpay_fund_account_id?: string | null
+          razorpay_payout_id?: string | null
           status?: string
           vendor_id?: string
         }
