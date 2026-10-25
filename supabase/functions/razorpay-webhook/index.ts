@@ -185,6 +185,65 @@ async function reconcile(
       break;
     }
 
+    case "payout.processed":
+    case "payout.failed":
+    case "payout.rejected":
+    case "payout.reversed": {
+      const payoutEntity = payload?.payload?.payout?.entity;
+      const refId: string | undefined = payoutEntity?.reference_id;
+      if (refId) {
+        const { data: pr } = await supabase
+          .from("payout_requests")
+          .select("*")
+          .eq("id", refId)
+          .maybeSingle();
+        if (pr && pr.status === "processing") {
+          if (eventType === "payout.processed") {
+            await supabase
+              .from("payout_requests")
+              .update({
+                status: "completed",
+                admin_notes: "Paid to vendor bank via RazorpayX",
+                processed_at: new Date().toISOString(),
+              })
+              .eq("id", refId);
+          } else {
+            const outcome = eventType.split(".")[1];
+            await supabase
+              .from("payout_requests")
+              .update({
+                status: "failed",
+                admin_notes: `Razorpay payout ${outcome}`,
+                processed_at: new Date().toISOString(),
+              })
+              .eq("id", refId);
+            // Return funds to vendor wallet
+            const { data: wallet } = await supabase
+              .from("vendor_wallets")
+              .select("*")
+              .eq("vendor_id", pr.vendor_id)
+              .single();
+            await supabase
+              .from("vendor_wallets")
+              .update({
+                balance: (wallet?.balance || 0) + pr.amount,
+                total_withdrawn: Math.max(0, (wallet?.total_withdrawn || 0) - pr.amount),
+                updated_at: new Date().toISOString(),
+              })
+              .eq("vendor_id", pr.vendor_id);
+            await supabase.from("wallet_transactions").insert({
+              vendor_id: pr.vendor_id,
+              type: "refund",
+              amount: pr.amount,
+              description: `Payout ${outcome} - amount returned to wallet`,
+              status: "completed",
+            });
+          }
+        }
+      }
+      break;
+    }
+
     default:
       // Log-only for unhandled types
       break;
